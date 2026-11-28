@@ -23,19 +23,19 @@
   },
   "clima": {
    "temperature": 0,
-   "windSpeed": 3,
+   "windSpeed": 2,
    "windDirectionCardinal": "SW",
-   "iconCode": 29,
-   "relativeHumidity": 84,
+   "iconCode": 27,
+   "relativeHumidity": 82,
    "precipChance": 24,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 53,
-   "description": "Partly Cloudy",
+   "cloudCover": 71,
+   "description": "Mostly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-28T08:00:33Z",
-   "localizedKey": "weather_condition_partly_cloudy",
-   "defaultTitle": "Partly Cloudy"
+   "lastUpdated": "2026-11-28T20:00:34Z",
+   "localizedKey": "weather_condition_cloudy",
+   "defaultTitle": "Cloudy"
   }
  },
  "alineaciones": {
@@ -43,6 +43,13 @@
  },
  "bajas": {
   "VFB": [
+   {
+    "jugador": "VFB-1793638",
+    "nombre": "Yanik Spalt",
+    "motivo": "lesion",
+    "regreso": "Early January 2027",
+    "p_juega": 0.0
+   },
    {
     "jugador": "VFB-1434478",
     "nombre": "Justin Diehl",

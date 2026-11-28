@@ -22,18 +22,18 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 4,
+   "temperature": 3,
    "windSpeed": 4,
-   "windDirectionCardinal": "WNW",
+   "windDirectionCardinal": "NNW",
    "iconCode": 27,
-   "relativeHumidity": 88,
-   "precipChance": 24,
+   "relativeHumidity": 84,
+   "precipChance": 18,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 78,
+   "cloudCover": 68,
    "description": "Mostly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-28T08:00:33Z",
+   "lastUpdated": "2026-11-28T20:00:33Z",
    "localizedKey": "weather_condition_cloudy",
    "defaultTitle": "Cloudy"
   }
