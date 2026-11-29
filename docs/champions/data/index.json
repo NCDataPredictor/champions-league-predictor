@@ -2,7 +2,7 @@
  "liga": "Champions",
  "temporada": "2026-27",
  "version": "futbol-0.1",
- "actualizado": "2026-11-29T02:13Z",
+ "actualizado": "2026-11-29T12:04Z",
  "ejemplo": false,
  "partidos": [
   {
@@ -896,18 +896,18 @@
    "derbi": null,
    "arbitro": "",
    "1x2": [
-    0.354,
-    0.29,
-    0.355
+    0.326,
+    0.297,
+    0.378
    ],
-   "goles": 2.67,
-   "over25": 0.497,
-   "ambos": 0.573,
-   "corners": 9.06,
-   "amarillas": 2.61,
+   "goles": 2.58,
+   "over25": 0.472,
+   "ambos": 0.553,
+   "corners": 9.05,
+   "amarillas": 2.62,
    "marcador": [
     "1-1",
-    0.135
+    0.139
    ],
    "n_picks": 0,
    "picks_desde": "2026-12-07T11:00Z",
@@ -919,7 +919,7 @@
     "SLA": "prevista (últimos 10)"
    },
    "bajas": {
-    "BAY": 7,
+    "BAY": 8,
     "SLA": 5
    }
   },
@@ -1208,18 +1208,18 @@
    "derbi": null,
    "arbitro": "",
    "1x2": [
-    0.45,
-    0.243,
-    0.307
+    0.432,
+    0.246,
+    0.322
    ],
-   "goles": 4.19,
-   "over25": 0.774,
-   "ambos": 0.794,
-   "corners": 10.32,
-   "amarillas": 3.36,
+   "goles": 4.09,
+   "over25": 0.763,
+   "ambos": 0.786,
+   "corners": 10.37,
+   "amarillas": 3.28,
    "marcador": [
     "2-2",
-    0.085
+    0.09
    ],
    "n_picks": 0,
    "picks_desde": "2026-12-07T11:00Z",
@@ -1231,7 +1231,7 @@
     "FEN": "prevista (últimos 10)"
    },
    "bajas": {
-    "LAS": 2,
+    "LAS": 3,
     "FEN": 2
    }
   },

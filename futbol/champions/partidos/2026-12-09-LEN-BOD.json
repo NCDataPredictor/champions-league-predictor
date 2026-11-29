@@ -24,16 +24,16 @@
   "clima": {
    "temperature": 0,
    "windSpeed": 3,
-   "windDirectionCardinal": "N",
+   "windDirectionCardinal": "NE",
    "iconCode": 27,
-   "relativeHumidity": 93,
-   "precipChance": 24,
+   "relativeHumidity": 92,
+   "precipChance": 22,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 74,
+   "cloudCover": 71,
    "description": "Mostly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-28T20:00:33Z",
+   "lastUpdated": "2026-11-29T08:00:35Z",
    "localizedKey": "weather_condition_cloudy",
    "defaultTitle": "Cloudy"
   }

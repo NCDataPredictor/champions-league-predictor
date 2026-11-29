@@ -27,13 +27,13 @@
    "windDirectionCardinal": "N",
    "iconCode": 11,
    "relativeHumidity": 84,
-   "precipChance": 38,
-   "precipitation": 0.2,
+   "precipChance": 34,
+   "precipitation": 0.1,
    "snow": 0,
-   "cloudCover": 58,
-   "description": "Showers",
+   "cloudCover": 76,
+   "description": "Few Showers",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-28T18:00:21Z",
+   "lastUpdated": "2026-11-29T06:00:22Z",
    "localizedKey": "weather_condition_light_rain",
    "defaultTitle": "Light Rain"
   }
