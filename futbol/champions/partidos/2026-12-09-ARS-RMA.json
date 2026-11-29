@@ -22,20 +22,20 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 3,
+   "temperature": 4,
    "windSpeed": 3,
-   "windDirectionCardinal": "N",
-   "iconCode": 27,
+   "windDirectionCardinal": "NNW",
+   "iconCode": 29,
    "relativeHumidity": 87,
-   "precipChance": 17,
+   "precipChance": 23,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 62,
-   "description": "Mostly Cloudy",
+   "cloudCover": 53,
+   "description": "Partly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T08:00:34Z",
-   "localizedKey": "weather_condition_cloudy",
-   "defaultTitle": "Cloudy"
+   "lastUpdated": "2026-11-29T20:00:32Z",
+   "localizedKey": "weather_condition_partly_cloudy",
+   "defaultTitle": "Partly Cloudy"
   }
  },
  "alineaciones": {
@@ -43,6 +43,13 @@
  },
  "bajas": {
   "ARS": [
+   {
+    "jugador": "ARS-654096",
+    "nombre": "Declan Rice",
+    "motivo": "lesion",
+    "regreso": "Doubtful",
+    "p_juega": 0.5
+   },
    {
     "jugador": "ARS-562727",
     "nombre": "David Raya",

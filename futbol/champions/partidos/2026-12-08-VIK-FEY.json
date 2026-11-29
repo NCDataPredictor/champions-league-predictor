@@ -24,18 +24,18 @@
   "clima": {
    "temperature": 1,
    "windSpeed": 2,
-   "windDirectionCardinal": "N",
-   "iconCode": 11,
-   "relativeHumidity": 84,
-   "precipChance": 34,
-   "precipitation": 0.1,
+   "windDirectionCardinal": "NNW",
+   "iconCode": 27,
+   "relativeHumidity": 87,
+   "precipChance": 24,
+   "precipitation": 0,
    "snow": 0,
-   "cloudCover": 76,
-   "description": "Few Showers",
+   "cloudCover": 75,
+   "description": "Mostly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T06:00:22Z",
-   "localizedKey": "weather_condition_light_rain",
-   "defaultTitle": "Light Rain"
+   "lastUpdated": "2026-11-29T18:00:15Z",
+   "localizedKey": "weather_condition_cloudy",
+   "defaultTitle": "Cloudy"
   }
  },
  "alineaciones": {

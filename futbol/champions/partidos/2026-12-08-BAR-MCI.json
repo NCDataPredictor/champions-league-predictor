@@ -22,18 +22,18 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 8,
+   "temperature": 9,
    "windSpeed": 3,
    "windDirectionCardinal": "NW",
    "iconCode": 29,
-   "relativeHumidity": 78,
-   "precipChance": 7,
+   "relativeHumidity": 80,
+   "precipChance": 10,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 35,
+   "cloudCover": 59,
    "description": "Partly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T08:00:34Z",
+   "lastUpdated": "2026-11-29T20:00:32Z",
    "localizedKey": "weather_condition_partly_cloudy",
    "defaultTitle": "Partly Cloudy"
   }

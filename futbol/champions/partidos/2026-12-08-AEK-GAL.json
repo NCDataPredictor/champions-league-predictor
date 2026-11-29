@@ -22,18 +22,18 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 6,
+   "temperature": 5,
    "windSpeed": 2,
    "windDirectionCardinal": "NW",
    "iconCode": 29,
-   "relativeHumidity": 79,
-   "precipChance": 20,
+   "relativeHumidity": 78,
+   "precipChance": 24,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 45,
+   "cloudCover": 51,
    "description": "Partly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T08:00:34Z",
+   "lastUpdated": "2026-11-29T20:00:31Z",
    "localizedKey": "weather_condition_partly_cloudy",
    "defaultTitle": "Partly Cloudy"
   }
@@ -86,6 +86,13 @@
     "motivo": "lesion",
     "regreso": "Late December 2026",
     "p_juega": 0.0
+   },
+   {
+    "jugador": "GAL-687681",
+    "nombre": "Victor Osimhen",
+    "motivo": "lesion",
+    "regreso": "Doubtful",
+    "p_juega": 0.5
    }
   ]
  },

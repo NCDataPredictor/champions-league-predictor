@@ -22,20 +22,20 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 3,
+   "temperature": 4,
    "windSpeed": 3,
-   "windDirectionCardinal": "N",
-   "iconCode": 29,
+   "windDirectionCardinal": "NW",
+   "iconCode": 27,
    "relativeHumidity": 87,
-   "precipChance": 24,
+   "precipChance": 21,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 50,
-   "description": "Partly Cloudy",
+   "cloudCover": 66,
+   "description": "Mostly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T08:00:35Z",
-   "localizedKey": "weather_condition_partly_cloudy",
-   "defaultTitle": "Partly Cloudy"
+   "lastUpdated": "2026-11-29T20:00:32Z",
+   "localizedKey": "weather_condition_cloudy",
+   "defaultTitle": "Cloudy"
   }
  },
  "alineaciones": {
