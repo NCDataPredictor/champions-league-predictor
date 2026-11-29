@@ -1,0 +1,31 @@
+# Aviso de la víspera (29-nov-2026, pedido de Nicolas): un aviso por cada día con partidos, la tarde anterior
+# (5-7 pm Bogotá), con los partidos de mañana, sus horas y cuántos picks hay. Reemplaza al de "Jornada N lista".
+# Varios cron porque GitHub los atrasa o se salta alguno; el aviso de cada fecha lleva su idempotency_key, así que
+# OneSignal lo manda una sola vez aunque corran todos. Fuera de 5:00-7:59 pm Bogotá no manda nada.
+name: Aviso de la víspera
+on:
+  schedule:
+    - cron: "5 22 * * *"     # 5:05 pm Bogotá
+    - cron: "35 22 * * *"    # 5:35 pm
+    - cron: "5 23 * * *"     # 6:05 pm
+    - cron: "35 23 * * *"    # 6:35 pm
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aviso-dia
+  cancel-in-progress: false
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Avisar los partidos de mañana
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+        run: python -m futbol.avisos_futbol --manana
