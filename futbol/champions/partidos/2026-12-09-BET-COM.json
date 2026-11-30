@@ -54,7 +54,7 @@
     "jugador": "BET-531629",
     "nombre": "Dani Ceballos",
     "motivo": "lesion",
-    "regreso": "Early December 2026",
+    "regreso": "Mid December 2026",
     "p_juega": 0.0
    }
   ],
@@ -64,6 +64,20 @@
     "nombre": "Riccardo Cassano",
     "motivo": "internationalDuty",
     "regreso": "",
+    "p_juega": 0.0
+   },
+   {
+    "jugador": "COM-1384881",
+    "nombre": "Álex Valle",
+    "motivo": "lesion",
+    "regreso": "About 1-2 weeks",
+    "p_juega": 0.0
+   },
+   {
+    "jugador": "COM-638090",
+    "nombre": "Luis Milla",
+    "motivo": "lesion",
+    "regreso": "About 1-2 weeks",
     "p_juega": 0.0
    },
    {
@@ -77,7 +91,7 @@
     "jugador": "COM-1624039",
     "nombre": "Jesús Rodríguez",
     "motivo": "lesion",
-    "regreso": "Early December 2026",
+    "regreso": "Mid December 2026",
     "p_juega": 0.0
    },
    {

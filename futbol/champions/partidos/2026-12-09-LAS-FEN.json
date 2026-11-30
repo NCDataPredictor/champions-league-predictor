@@ -44,24 +44,10 @@
  "bajas": {
   "LAS": [
    {
-    "jugador": "LAS-619687",
-    "nombre": "Florian Flecker",
-    "motivo": "lesion",
-    "regreso": "About 1-2 weeks",
-    "p_juega": 0.0
-   },
-   {
     "jugador": "LAS-688449",
     "nombre": "Andrés Andrade",
     "motivo": "lesion",
     "regreso": "About a week",
-    "p_juega": 0.0
-   },
-   {
-    "jugador": "LAS-953995",
-    "nombre": "George Bello",
-    "motivo": "lesion",
-    "regreso": "About 1-2 weeks",
     "p_juega": 0.0
    },
    {
@@ -77,7 +63,7 @@
     "jugador": "FEN-417068",
     "nombre": "Nathan Aké",
     "motivo": "lesion",
-    "regreso": "Early December 2026",
+    "regreso": "Mid December 2026",
     "p_juega": 0.0
    },
    {
