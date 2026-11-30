@@ -60,6 +60,15 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -m futbol.datos.oddsapi_props
+      - name: Liquidar picks de los partidos ya jugados
+        # el recuento nocturno sale con horas de retraso (GitHub atrasa los cron): así la sección Rendimiento
+        # se actualiza en la primera corrida después de cada partido
+        id: recuento
+        continue-on-error: true
+        run: |
+          python -m futbol.recuento champions
+          # si no se liquidó nada nuevo, no se toca recuento.json (solo cambiaría la hora y forzaría un commit)
+          if git diff --quiet -- futbol/champions/recuento; then git checkout -- docs/champions/data/recuento.json; fi
       - name: Simular partidos por empezar
         id: sim
         continue-on-error: true
