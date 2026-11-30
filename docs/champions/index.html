@@ -1982,17 +1982,17 @@ async function avsDraw() {
   }
   if (!AVS.app) { box.innerHTML = `<div class="card callout">Avisos: muy pronto.</div>`; return; }
   let on = false;
-  try { const OS = await avsLoad(); on = !!OS.User.PushSubscription.optedIn && Notification.permission === "granted" && (await OS.User.getTags?.() || {}).champions === "1"; } catch (e) {
+  try { const OS = await avsLoad(); on = !!OS.User.PushSubscription.optedIn && Notification.permission === "granted" && (await OS.User.getTags?.() || {}).champions !== "0"; } catch (e) {
     box.innerHTML = `<div class="card callout">No se pudo conectar con el servicio de avisos (${esc(e.message || e)}).</div>`; return; }
   box.innerHTML = on
-    ? `<p><span class="tag ok">Activados</span> Recibirás los avisos de la Champions en este dispositivo.</p><button type="button" class="home-link" style="color:var(--ink);border-color:var(--line)" id="avs-off">Desactivar avisos</button>`
+    ? `<p><span class="tag ok">Activados</span> Recibirás los avisos de la Champions en este dispositivo.</p><button type="button" class="home-link" style="color:var(--ink);border-color:var(--line)" id="avs-off">Desactivar avisos de esta liga</button>`
     : Notification.permission === "denied" ? `<div class="card callout">Bloqueaste los avisos para este sitio. Actívalos en los ajustes del navegador (candado junto a la dirección → Notificaciones → Permitir) y vuelve aquí.</div>`
     : `<button type="button" class="addb on" style="width:auto;height:auto;padding:10px 16px;border-radius:999px;font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase" id="avs-on">Activar avisos de la Champions</button>`;
   const b1 = $("#avs-on"), b0 = $("#avs-off");
   if (b1) b1.onclick = async () => { b1.disabled = true; b1.textContent = "Activando…";
     try { const OS = await avsLoad(); await OS.Notifications.requestPermission(); if (Notification.permission === "granted") { await OS.User.PushSubscription.optIn(); OS.User.addTag("champions", "1"); } } catch (e) {}
     setTimeout(avsDraw, 1500); };
-  if (b0) b0.onclick = async () => { try { (await avsLoad()).User.removeTag("champions"); } catch (e) {} setTimeout(avsDraw, 800); };
+  if (b0) b0.onclick = async () => { try { (await avsLoad()).User.addTag("champions", "0"); } catch (e) {} setTimeout(avsDraw, 800); };
 }
 const avDlg = $("#avisos-dlg");
 $("#avisos-btn").onclick = async () => {
