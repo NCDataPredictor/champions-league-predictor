@@ -24,18 +24,18 @@
   "clima": {
    "temperature": -3,
    "windSpeed": 2,
-   "windDirectionCardinal": "WSW",
-   "iconCode": 27,
-   "relativeHumidity": 79,
-   "precipChance": 14,
+   "windDirectionCardinal": "S",
+   "iconCode": 29,
+   "relativeHumidity": 83,
+   "precipChance": 22,
    "precipitation": 0,
    "snow": 0,
-   "cloudCover": 60,
-   "description": "Mostly Cloudy",
+   "cloudCover": 48,
+   "description": "Partly Cloudy",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T20:00:32Z",
-   "localizedKey": "weather_condition_cloudy",
-   "defaultTitle": "Cloudy"
+   "lastUpdated": "2026-11-30T20:00:27Z",
+   "localizedKey": "weather_condition_partly_cloudy",
+   "defaultTitle": "Partly Cloudy"
   }
  },
  "alineaciones": {
@@ -68,8 +68,8 @@
     "jugador": "BAY-1029063",
     "nombre": "Michael Olise",
     "motivo": "lesion",
-    "regreso": "About 1-2 weeks",
-    "p_juega": 0.0
+    "regreso": "Doubtful",
+    "p_juega": 0.5
    },
    {
     "jugador": "BAY-751202",

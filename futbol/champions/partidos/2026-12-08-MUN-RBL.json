@@ -22,20 +22,20 @@
    "nombre": ""
   },
   "clima": {
-   "temperature": 4,
-   "windSpeed": 1,
-   "windDirectionCardinal": "NNE",
-   "iconCode": 26,
-   "relativeHumidity": 90,
-   "precipChance": 24,
-   "precipitation": 0,
+   "temperature": 6,
+   "windSpeed": 2,
+   "windDirectionCardinal": "WNW",
+   "iconCode": 11,
+   "relativeHumidity": 91,
+   "precipChance": 30,
+   "precipitation": 0.1,
    "snow": 0,
-   "cloudCover": 81,
-   "description": "Cloudy",
+   "cloudCover": 70,
+   "description": "Few Showers",
    "apiUsed": "forecast",
-   "lastUpdated": "2026-11-29T20:00:32Z",
-   "localizedKey": "weather_condition_cloudy",
-   "defaultTitle": "Cloudy"
+   "lastUpdated": "2026-11-30T20:00:27Z",
+   "localizedKey": "weather_condition_light_rain",
+   "defaultTitle": "Light Rain"
   }
  },
  "alineaciones": {
@@ -43,6 +43,13 @@
  },
  "bajas": {
   "MUN": [
+   {
+    "jugador": "MUN-775539",
+    "nombre": "Noussair Mazraoui",
+    "motivo": "lesion",
+    "regreso": "Doubtful",
+    "p_juega": 0.5
+   },
    {
     "jugador": "MUN-1352713",
     "nombre": "Carlos Baleba",
