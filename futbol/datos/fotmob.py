@@ -178,6 +178,131 @@ def _pos(grupo, lado):
             ("ATA", "centro"): "DC", ("ATA", "izq"): "EI", ("ATA", "der"): "ED"}[(grupo, lado)]
 
 
+# ------------------------------------------------------------------ dibujo táctico (formación del partido)
+def _xy(p):
+    """(profundidad, ancho) del dibujo de FotMob: horizontalLayout.x va de la portería propia (0,1 el portero)
+    a la delantera; horizontalLayout.y de la izquierda (0) a la derecha (1) del equipo."""
+    h = p.get("horizontalLayout") or {}
+    if h.get("x") is None or h.get("y") is None:
+        return None
+    return [round(float(h["x"]), 3), round(float(h["y"]), 3)]
+
+
+def lineas_formacion(xy, formacion):
+    """Reparte el XI en líneas según la formación ("4-2-3-1") y la profundidad de cada jugador.
+    xy: {id: [x, y]} de los 11 titulares. Devuelve [[portero], [defensas izq→der], …, [delanteros]] o None.
+    El portero es el más atrasado; el resto se ordena por profundidad y se corta según la formación;
+    dentro de cada línea, de izquierda a derecha."""
+    ids = sorted(xy, key=lambda k: xy[k][0])
+    if len(ids) < 2:
+        return None
+    por, campo = ids[0], ids[1:]
+    try:
+        cuenta = [int(c) for c in str(formacion or "").split("-") if c.strip()]
+    except ValueError:
+        cuenta = []
+    if not cuenta or sum(cuenta) != len(campo) or min(cuenta) <= 0:
+        # sin formación válida (o con expulsados): líneas por saltos de profundidad
+        cuenta, actual = [], None
+        for k in campo:
+            if actual is None or xy[k][0] - actual > 0.04:
+                cuenta.append(0)
+            cuenta[-1] += 1
+            actual = xy[k][0]
+    lineas, i = [[por]], 0
+    for n in cuenta:
+        lineas.append(sorted(campo[i:i + n], key=lambda k: xy[k][1]))
+        i += n
+    return lineas
+
+
+def etiquetas_lineas(lineas):
+    """Posición de cada jugador según su línea y su lugar en ella: {id: 'LD'|'DFC'|'MCD'|'EI'|…}.
+    La misma regla usa la web (alineaciones) para la XI prevista."""
+    out = {lineas[0][0]: "POR"}
+    campo = lineas[1:]
+    if not campo:
+        return out
+    defensa, medios, ataque = campo[0], campo[1:-1], campo[-1] if len(campo) > 1 else []
+    tres_atras = len(defensa) == 3
+
+    def anchos(lin, izq, centro, der):
+        n = len(lin)
+        for i, k in enumerate(lin):
+            out[k] = izq if i == 0 and n > 1 else der if i == n - 1 and n > 1 else centro
+
+    if len(defensa) >= 5:
+        anchos(defensa, "CAR", "DFC", "CAR")
+    elif len(defensa) == 4:
+        anchos(defensa, "LI", "DFC", "LD")
+    else:
+        anchos(defensa, "DFC", "DFC", "DFC")
+    for i, lin in enumerate(medios):
+        n, ult = len(lin), i == len(medios) - 1
+        if n >= 4:      # línea ancha: los de la banda son volantes (carrileros si atrás hay tres)
+            lado = "CAR" if tres_atras and i == 0 else None
+            anchos(lin, lado or "MI", "MC", lado or "MD")
+        elif len(medios) == 1:
+            anchos(lin, "MC", "MC", "MC")
+        elif i == 0:
+            c = "MCD" if n <= 2 else "MC"
+            anchos(lin, c, c, c)
+        elif ult and n == 3 and len(ataque) == 1:   # 4-2-3-1: los de fuera son extremos
+            anchos(lin, "EI", "MCO", "ED")
+        elif ult:
+            anchos(lin, "MCO", "MCO", "MCO")
+        else:
+            anchos(lin, "MC", "MC", "MC")
+    if len(ataque) >= 3:
+        anchos(ataque, "EI", "DC", "ED")
+    else:
+        anchos(ataque, "DC", "DC", "DC")
+    return out
+
+
+def dibujo_equipo(eq):
+    """Formación, coordenadas y posición en el partido de los titulares de un equipo de content.lineup."""
+    xy = {str(p["id"]): v for p in eq.get("starters") or [] if (v := _xy(p))}
+    form = eq.get("formation")
+    lin = lineas_formacion(xy, form) if len(xy) == len(eq.get("starters") or []) else None
+    return form, xy, (etiquetas_lineas(lin) if lin else {})
+
+def xy_espn(posicion):
+    """[profundidad, ancho] (0-1, como el dibujo de FotMob) a partir de la posición de ESPN en el resumen del partido
+    (rosters[].roster[].position.name, p. ej. "Center Left Defender", "Attacking Midfielder Right", "Left Back").
+    Solo importa el orden: la profundidad separa las líneas (que luego se cortan con la formación) y el ancho
+    ordena de izquierda a derecha dentro de cada una."""
+    n = str(posicion or "").lower()
+    if "goalkeeper" in n:
+        return [0.1, 0.5]
+    if "wing back" in n:
+        x = 0.36
+    elif "back" in n or "defender" in n or "sweeper" in n:
+        x = 0.3
+    elif "defensive midfield" in n:
+        x = 0.45
+    elif "attacking midfield" in n:
+        x = 0.68
+    elif "midfield" in n:
+        x = 0.52
+    elif "forward" in n or "striker" in n or "winger" in n:
+        x = 0.87
+    else:
+        x = 0.52
+    centro = "center" in n or "centre" in n
+    y = (0.35 if centro else 0.12) if "left" in n else (0.65 if centro else 0.88) if "right" in n else 0.5
+    return [x, y]
+
+
+def dibujo_espn(roster):
+    """Como dibujo_equipo pero con un equipo de rosters[] del resumen de ESPN: (formación, {athleteId: xy}, {athleteId: puesto})."""
+    tit = [p for p in roster.get("roster") or [] if p.get("starter")]
+    xy = {str(p["athlete"]["id"]): xy_espn((p.get("position") or {}).get("name")) for p in tit if p.get("athlete")}
+    form = roster.get("formation")
+    lin = lineas_formacion(xy, form) if len(xy) == len(tit) and tit else None
+    return form, xy, (etiquetas_lineas(lin) if lin else {})
+
+
 def normalizar(d, temporada):
     """matchDetails de FotMob → formato de futbol/datos/FORMATO.md."""
     g = d["general"]
@@ -204,14 +329,20 @@ def normalizar(d, temporada):
     jugadores, cambios, eventos = {L: [], V: []}, {L: [], V: []}, []
     pstats = c.get("playerStats") or {}
     info = {}
+    formaciones = {}
     for lado_eq, t in (("homeTeam", L), ("awayTeam", V)):
         eq = lu.get(lado_eq) or {}
+        form, xy, pos_xi = dibujo_equipo(eq)
+        if form:
+            formaciones[t] = form
         for titular, lst in ((True, eq.get("starters") or []), (False, eq.get("subs") or [])):
             for p in lst:
                 grupo = GRUPO_POS.get(p.get("usualPlayingPositionId"), "MED")
                 lado = _lado_layout((p.get("horizontalLayout") or {}).get("y")) if titular else "centro"
                 info[str(p["id"])] = {"t": t, "titular": titular, "grupo": grupo, "lado": lado, "nombre": p.get("name"),
-                                      "dorsal": _num(p.get("shirtNumber")) or None}
+                                      "dorsal": _num(p.get("shirtNumber")) or None,
+                                      **({"xy": xy[str(p["id"])]} if titular and str(p["id"]) in xy else {}),
+                                      **({"pos_xi": pos_xi[str(p["id"])]} if titular and str(p["id"]) in pos_xi else {})}
     # eventos de partido: cambios, tarjetas, goles
     salida, entrada = {}, {}
     marcador = [0, 0]
@@ -272,6 +403,7 @@ def normalizar(d, temporada):
                              "min_entra": e0, "min_sale": e1, "jugo": jugo,
                              "remates": vals.get("remates", 0), "remates_puerta": vals.get("remates_puerta", 0),
                              "faltas_cometidas": vals.get("faltas_cometidas", 0), "faltas_recibidas": vals.get("faltas_recibidas", 0),
+                             **{k: inf[k] for k in ("xy", "pos_xi") if k in inf},
                              "pases": vals.get("pases", 0), "amarillas": am,
                              **({"atajadas": vals["atajadas"]} if "atajadas" in vals else {})})
     ref = ((c.get("matchFacts") or {}).get("infoBox") or {}).get("Referee") or {}
@@ -280,7 +412,8 @@ def normalizar(d, temporada):
             "temporada": temporada, "jornada": _num(g.get("matchRound")) or None, "fecha": fecha,
             "competicion": "liga", "local": L, "visitante": V, "arbitro": ref.get("text"),
             "derbi": bool(nombre_derbi(L, V)), "equipos": equipos, "por_tiempo": por_tiempo,
-            "eventos": eventos, "jugadores": jugadores, "cambios": cambios}
+            "eventos": eventos, "jugadores": jugadores, "cambios": cambios,
+            **({"formaciones": formaciones} if formaciones else {})}
 
 
 def arbitro_fotmob(d):
@@ -437,6 +570,13 @@ def cmd_proximos(jornada=None):
             if eq.get("starters") and lu.get("lineupType") == "standard":
                 al["estado"] = "oficial"
                 al[t] = {"titulares": [f"{t}-{p['id']}" for p in eq["starters"]], "banco": [f"{t}-{p['id']}" for p in eq.get("subs") or []]}
+                # dibujo táctico oficial: formación y dónde juega cada titular (lo usa la web para el campo)
+                form, xy, pos_xi = dibujo_equipo(eq)
+                if form:
+                    al[t]["formacion"] = form
+                if xy:
+                    al[t]["xy"] = {f"{t}-{k}": v for k, v in xy.items()}
+                    al[t]["pos"] = {f"{t}-{k}": v for k, v in pos_xi.items()}
             for u in eq.get("unavailable") or []:
                 un = u.get("unavailability") or {}
                 bajas[t].append({"jugador": f"{t}-{u['id']}", "nombre": u.get("name"),
