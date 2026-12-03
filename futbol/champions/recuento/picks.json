@@ -21,7 +21,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 5,
-   "u": 1.5
+   "u": 1.5,
+   "jornada": 5
   },
   "2026-11-24-ARS-BVB|equipo|BVB|remates|10.5|over": {
    "id": "2026-11-24-ARS-BVB",
@@ -44,7 +45,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 1.75
+   "u": 1.75,
+   "jornada": 5
   },
   "2026-11-24-ARS-BVB|equipo|partido|offsides|3.5|over": {
    "id": "2026-11-24-ARS-BVB",
@@ -67,7 +69,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 5,
-   "u": 0.85
+   "u": 0.85,
+   "jornada": 5
   },
   "2026-11-24-ARS-BVB|equipo|ARS|remates_puerta|6.5|under": {
    "id": "2026-11-24-ARS-BVB",
@@ -90,7 +93,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 0.91
+   "u": 0.91,
+   "jornada": 5
   },
   "2026-11-24-BOD-LAS|equipo|BOD|remates|16.5|under": {
    "id": "2026-11-24-BOD-LAS",
@@ -113,7 +117,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 9,
-   "u": 1.2
+   "u": 1.2,
+   "jornada": 5
   },
   "2026-11-24-BOD-LAS|equipo|LAS|faltas|12.5|under": {
    "id": "2026-11-24-BOD-LAS",
@@ -136,7 +141,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 14,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-BOD-LAS|equipo|BOD|remates_puerta|6.5|under": {
    "id": "2026-11-24-BOD-LAS",
@@ -159,7 +165,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 2,
-   "u": 0.78
+   "u": 0.78,
+   "jornada": 5
   },
   "2026-11-24-BOD-LAS|equipo|partido|faltas|22.5|under": {
    "id": "2026-11-24-BOD-LAS",
@@ -182,7 +189,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 19,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|equipo|COM|remates|17.5|under": {
    "id": "2026-11-24-COM-AEK",
@@ -205,7 +213,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 19,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|equipo|COM|remates_puerta|6.5|under": {
    "id": "2026-11-24-COM-AEK",
@@ -228,7 +237,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 1.57
+   "u": 1.57,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|equipo|AEK|corners|3.5|over": {
    "id": "2026-11-24-COM-AEK",
@@ -251,7 +261,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 1,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|equipo|partido|remates_puerta|10.5|under": {
    "id": "2026-11-24-COM-AEK",
@@ -274,7 +285,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 7,
-   "u": 1.02
+   "u": 1.02,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|equipo|partido|remates|28.5|under": {
    "id": "2026-11-24-COM-AEK",
@@ -297,7 +309,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 26,
-   "u": 1.27
+   "u": 1.27,
+   "jornada": 5
   },
   "2026-11-24-COM-AEK|jugador|Nico Paz|faltas_recibidas|1.5|over": {
    "id": "2026-11-24-COM-AEK",
@@ -320,7 +333,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 0.9
+   "u": 0.9,
+   "jornada": 5
   },
   "2026-11-24-FEY-POR|equipo|FEY|faltas|12.5|under": {
    "id": "2026-11-24-FEY-POR",
@@ -343,7 +357,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 10,
-   "u": 0.85
+   "u": 0.85,
+   "jornada": 5
   },
   "2026-11-24-FEY-POR|equipo|POR|offsides|2.5|under": {
    "id": "2026-11-24-FEY-POR",
@@ -366,7 +381,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 3,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-FEY-POR|equipo|partido|offsides|4.5|under": {
    "id": "2026-11-24-FEY-POR",
@@ -389,7 +405,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 3,
-   "u": 0.6
+   "u": 0.6,
+   "jornada": 5
   },
   "2026-11-24-FEY-POR|equipo|POR|faltas|11.5|over": {
    "id": "2026-11-24-FEY-POR",
@@ -412,7 +429,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 0.9
+   "u": 0.9,
+   "jornada": 5
   },
   "2026-11-24-MCI-NAP|equipo|MCI|remates_puerta|6.5|under": {
    "id": "2026-11-24-MCI-NAP",
@@ -435,7 +453,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 7,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-MCI-NAP|equipo|MCI|remates|19.5|under": {
    "id": "2026-11-24-MCI-NAP",
@@ -458,7 +477,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 18,
-   "u": 1.25
+   "u": 1.25,
+   "jornada": 5
   },
   "2026-11-24-MCI-NAP|equipo|NAP|remates_puerta|3.5|over": {
    "id": "2026-11-24-MCI-NAP",
@@ -481,7 +501,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 3,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|RBL|remates|17.5|under": {
    "id": "2026-11-24-RBL-LEN",
@@ -504,7 +525,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 16,
-   "u": 1.3
+   "u": 1.3,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|LEN|offsides|2.5|under": {
    "id": "2026-11-24-RBL-LEN",
@@ -527,7 +549,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 4,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|RBL|corners|5.5|under": {
    "id": "2026-11-24-RBL-LEN",
@@ -550,7 +573,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 10,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|partido|remates|30.5|under": {
    "id": "2026-11-24-RBL-LEN",
@@ -573,7 +597,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 27,
-   "u": 0.83
+   "u": 0.83,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|partido|tarjetas|3.5|under": {
    "id": "2026-11-24-RBL-LEN",
@@ -596,7 +621,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 6,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|equipo|LEN|corners|3.5|over": {
    "id": "2026-11-24-RBL-LEN",
@@ -619,7 +645,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 0.65
+   "u": 0.65,
+   "jornada": 5
   },
   "2026-11-24-RMA-PSV|equipo|RMA|remates|20.5|under": {
    "id": "2026-11-24-RMA-PSV",
@@ -642,7 +669,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 24,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RMA-PSV|equipo|RMA|remates_puerta|8.5|under": {
    "id": "2026-11-24-RMA-PSV",
@@ -665,7 +693,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 9,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-RMA-PSV|equipo|partido|remates|32.5|under": {
    "id": "2026-11-24-RMA-PSV",
@@ -688,7 +717,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 34,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|equipo|SLO|remates|11.5|over": {
    "id": "2026-11-24-SLO-BET",
@@ -711,7 +741,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 12,
-   "u": 2.15
+   "u": 2.15,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|equipo|SLO|remates_puerta|3.5|over": {
    "id": "2026-11-24-SLO-BET",
@@ -734,7 +765,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 2,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|jugador|Svetozar Marković|pases|46.5|over": {
    "id": "2026-11-24-SLO-BET",
@@ -757,7 +789,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 44,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|jugador|Svetozar Marković|pases|43.5|over": {
    "id": "2026-11-24-SLO-BET",
@@ -780,7 +813,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 44,
-   "u": 1.02
+   "u": 1.02,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|equipo|BET|remates|18.5|under": {
    "id": "2026-11-24-SLO-BET",
@@ -803,7 +837,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 18,
-   "u": 0.9
+   "u": 0.9,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|equipo|BET|corners|6.5|under": {
    "id": "2026-11-24-SLO-BET",
@@ -826,7 +861,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 0.82
+   "u": 0.82,
+   "jornada": 5
   },
   "2026-11-24-SLO-BET|equipo|partido|corners|9.5|under": {
    "id": "2026-11-24-SLO-BET",
@@ -849,7 +885,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 5,
-   "u": 1.02
+   "u": 1.02,
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN|jugador|Maarten Vandevoordt|atajadas|2.5|over": {
    "id": "2026-11-24-RBL-LEN",
@@ -872,7 +909,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 2,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-ATM-VIK|equipo|VIK|corners|3.5|over": {
    "id": "2026-11-25-ATM-VIK",
@@ -895,7 +933,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 1,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-ATM-VIK|equipo|VIK|remates|7.5|over": {
    "id": "2026-11-25-ATM-VIK",
@@ -918,7 +957,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 9,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-ATM-VIK|equipo|ATM|goles|3.5|under": {
    "id": "2026-11-25-ATM-VIK",
@@ -941,7 +981,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 2,
-   "u": 0.67
+   "u": 0.67,
+   "jornada": 5
   },
   "2026-11-25-ATM-VIK|equipo|ATM|faltas|11.5|under": {
    "id": "2026-11-25-ATM-VIK",
@@ -964,7 +1005,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 7,
-   "u": 0.75
+   "u": 0.75,
+   "jornada": 5
   },
   "2026-11-25-BRU-LIV|equipo|BRU|faltas|10.5|under": {
    "id": "2026-11-25-BRU-LIV",
@@ -987,7 +1029,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 9,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-BRU-LIV|equipo|LIV|faltas|9.5|over": {
    "id": "2026-11-25-BRU-LIV",
@@ -1010,7 +1053,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 0.8
+   "u": 0.8,
+   "jornada": 5
   },
   "2026-11-25-BRU-LIV|equipo|LIV|tarjetas|1.5|over": {
    "id": "2026-11-25-BRU-LIV",
@@ -1033,7 +1077,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 0,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-INT-VFB|equipo|partido|faltas|22.5|under": {
    "id": "2026-11-25-INT-VFB",
@@ -1056,7 +1101,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 19,
-   "u": 0.8
+   "u": 0.8,
+   "jornada": 5
   },
   "2026-11-25-INT-VFB|equipo|VFB|faltas|12.5|under": {
    "id": "2026-11-25-INT-VFB",
@@ -1079,7 +1125,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 10,
-   "u": 0.9
+   "u": 0.9,
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY|equipo|partido|remates|28.5|under": {
    "id": "2026-11-25-LIL-BAY",
@@ -1102,7 +1149,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 27,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY|equipo|LIL|faltas|10.5|under": {
    "id": "2026-11-25-LIL-BAY",
@@ -1125,7 +1173,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 2,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY|equipo|BAY|remates|17.5|under": {
    "id": "2026-11-25-LIL-BAY",
@@ -1148,7 +1197,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 12,
-   "u": 0.82
+   "u": 0.82,
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY|equipo|BAY|remates_puerta|6.5|under": {
    "id": "2026-11-25-LIL-BAY",
@@ -1171,7 +1221,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 7,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY|equipo|partido|tarjetas|3.5|under": {
    "id": "2026-11-25-LIL-BAY",
@@ -1194,7 +1245,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 1,
-   "u": 0.87
+   "u": 0.87,
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM|equipo|PSG|remates|19.5|under": {
    "id": "2026-11-25-PSG-ROM",
@@ -1217,7 +1269,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 15,
-   "u": 1.07
+   "u": 1.07,
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM|equipo|PSG|corners|5.5|under": {
    "id": "2026-11-25-PSG-ROM",
@@ -1240,7 +1293,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 3,
-   "u": 1.1
+   "u": 1.1,
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM|equipo|partido|faltas|22.5|under": {
    "id": "2026-11-25-PSG-ROM",
@@ -1263,7 +1317,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 23,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM|equipo|ROM|remates_puerta|3.5|over": {
    "id": "2026-11-25-PSG-ROM",
@@ -1286,7 +1341,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 4,
-   "u": 0.82
+   "u": 0.82,
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM|equipo|ROM|remates|11.5|over": {
    "id": "2026-11-25-PSG-ROM",
@@ -1309,7 +1365,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 1.05
+   "u": 1.05,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|equipo|BAR|faltas|8.5|over": {
    "id": "2026-11-25-SAB-BAR",
@@ -1332,7 +1389,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 8,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|equipo|SAB|faltas|12.5|under": {
    "id": "2026-11-25-SAB-BAR",
@@ -1355,7 +1413,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 9,
-   "u": 1
+   "u": 1,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|equipo|BAR|remates|21.5|under": {
    "id": "2026-11-25-SAB-BAR",
@@ -1378,7 +1437,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 25,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|equipo|partido|goles|5.5|under": {
    "id": "2026-11-25-SAB-BAR",
@@ -1401,7 +1461,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 5,
-   "u": 0.55
+   "u": 0.55,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|equipo|SAB|remates|7.5|over": {
    "id": "2026-11-25-SAB-BAR",
@@ -1424,7 +1485,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 8,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR|jugador|Akim Zedadka|faltas_recibidas|1.5|over": {
    "id": "2026-11-25-SAB-BAR",
@@ -1447,7 +1509,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 3,
-   "u": 0.95
+   "u": 0.95,
+   "jornada": 5
   },
   "2026-11-25-SCP-MUN|equipo|SCP|corners|4.5|under": {
    "id": "2026-11-25-SCP-MUN",
@@ -1470,7 +1533,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 3,
-   "u": 1.07
+   "u": 1.07,
+   "jornada": 5
   },
   "2026-11-25-SCP-MUN|equipo|SCP|remates|14.5|under": {
    "id": "2026-11-25-SCP-MUN",
@@ -1493,7 +1557,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 11,
-   "u": 0.9
+   "u": 0.9,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|SHA|tarjetas|1.5|under": {
    "id": "2026-11-25-SHA-FEN",
@@ -1516,7 +1581,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 2,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|partido|tarjetas|3.5|under": {
    "id": "2026-11-25-SHA-FEN",
@@ -1539,7 +1605,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 3,
-   "u": 1.15
+   "u": 1.15,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|partido|faltas|22.5|under": {
    "id": "2026-11-25-SHA-FEN",
@@ -1562,7 +1629,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 26,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|SHA|corners|5.5|over": {
    "id": "2026-11-25-SHA-FEN",
@@ -1585,7 +1653,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 3,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|FEN|faltas|11.5|under": {
    "id": "2026-11-25-SHA-FEN",
@@ -1608,7 +1677,8 @@
    "suplente_oro": false,
    "estado": "perdido",
    "real": 14,
-   "u": -1.0
+   "u": -1.0,
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN|equipo|FEN|remates|13.5|under": {
    "id": "2026-11-25-SHA-FEN",
@@ -1631,7 +1701,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 0.7
+   "u": 0.7,
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL|equipo|VIL|corners|4.5|under": {
    "id": "2026-11-25-SLA-VIL",
@@ -1654,7 +1725,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 0,
-   "u": 1.2
+   "u": 1.2,
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL|equipo|SLA|corners|4.5|over": {
    "id": "2026-11-25-SLA-VIL",
@@ -1677,7 +1749,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 13,
-   "u": 0.82
+   "u": 0.82,
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL|equipo|VIL|remates|14.5|under": {
    "id": "2026-11-25-SLA-VIL",
@@ -1700,7 +1773,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 7,
-   "u": 1
+   "u": 1,
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL|equipo|SLA|tarjetas|2.5|under": {
    "id": "2026-11-25-SLA-VIL",
@@ -1723,7 +1797,8 @@
    "suplente_oro": false,
    "estado": "ganado",
    "real": 2,
-   "u": 0.67
+   "u": 0.67,
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL|jugador|Mikulás Konečný|remates|0.5|over": {
    "id": "2026-11-25-SLA-VIL",
@@ -1746,7 +1821,8 @@
    "suplente_oro": false,
    "estado": "nulo",
    "real": null,
-   "u": 0.0
+   "u": 0.0,
+   "jornada": 5
   }
  },
  "partidos": {
@@ -1772,7 +1848,9 @@
     0.13682550456151557
    ],
    "over25_modelo": 0.59,
-   "goles": 2
+   "goles": 2,
+   "id": "2026-11-24-ARS-BVB",
+   "jornada": 5
   },
   "2026-11-24-BOD-LAS": {
    "fecha": "2026-11-24",
@@ -1796,7 +1874,9 @@
     0.14176553388296803
    ],
    "over25_modelo": 0.712,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-24-BOD-LAS",
+   "jornada": 5
   },
   "2026-11-24-COM-AEK": {
    "fecha": "2026-11-24",
@@ -1820,7 +1900,9 @@
     0.09458323697139603
    ],
    "over25_modelo": 0.638,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-24-COM-AEK",
+   "jornada": 5
   },
   "2026-11-24-FEY-POR": {
    "fecha": "2026-11-24",
@@ -1844,7 +1926,9 @@
     0.4750030200010355
    ],
    "over25_modelo": 0.591,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-24-FEY-POR",
+   "jornada": 5
   },
   "2026-11-24-GAL-AVL": {
    "fecha": "2026-11-24",
@@ -1868,7 +1952,9 @@
     0.4525682422725139
    ],
    "over25_modelo": 0.67,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-24-GAL-AVL",
+   "jornada": 5
   },
   "2026-11-24-MCI-NAP": {
    "fecha": "2026-11-24",
@@ -1892,7 +1978,9 @@
     0.09219424597868033
    ],
    "over25_modelo": 0.683,
-   "goles": 4
+   "goles": 4,
+   "id": "2026-11-24-MCI-NAP",
+   "jornada": 5
   },
   "2026-11-24-RBL-LEN": {
    "fecha": "2026-11-24",
@@ -1916,7 +2004,9 @@
     0.1292829975585045
    ],
    "over25_modelo": 0.68,
-   "goles": 4
+   "goles": 4,
+   "id": "2026-11-24-RBL-LEN",
+   "jornada": 5
   },
   "2026-11-24-RMA-PSV": {
    "fecha": "2026-11-24",
@@ -1940,7 +2030,9 @@
     0.05626057529610829
    ],
    "over25_modelo": 0.74,
-   "goles": 6
+   "goles": 6,
+   "id": "2026-11-24-RMA-PSV",
+   "jornada": 5
   },
   "2026-11-24-SLO-BET": {
    "fecha": "2026-11-24",
@@ -1964,7 +2056,9 @@
     0.7248364193234024
    ],
    "over25_modelo": 0.688,
-   "goles": 2
+   "goles": 2,
+   "id": "2026-11-24-SLO-BET",
+   "jornada": 5
   },
   "2026-11-25-ATM-VIK": {
    "fecha": "2026-11-25",
@@ -1988,7 +2082,9 @@
     0.04557843096146589
    ],
    "over25_modelo": 0.711,
-   "goles": 2
+   "goles": 2,
+   "id": "2026-11-25-ATM-VIK",
+   "jornada": 5
   },
   "2026-11-25-BRU-LIV": {
    "fecha": "2026-11-25",
@@ -2012,7 +2108,9 @@
     0.5800123605301785
    ],
    "over25_modelo": 0.71,
-   "goles": 3
+   "goles": 3,
+   "id": "2026-11-25-BRU-LIV",
+   "jornada": 5
   },
   "2026-11-25-INT-VFB": {
    "fecha": "2026-11-25",
@@ -2036,7 +2134,9 @@
     0.15085314266174363
    ],
    "over25_modelo": 0.746,
-   "goles": 2
+   "goles": 2,
+   "id": "2026-11-25-INT-VFB",
+   "jornada": 5
   },
   "2026-11-25-LIL-BAY": {
    "fecha": "2026-11-25",
@@ -2060,7 +2160,9 @@
     0.5901438580857312
    ],
    "over25_modelo": 0.569,
-   "goles": 3
+   "goles": 3,
+   "id": "2026-11-25-LIL-BAY",
+   "jornada": 5
   },
   "2026-11-25-PSG-ROM": {
    "fecha": "2026-11-25",
@@ -2084,7 +2186,9 @@
     0.16662448246956352
    ],
    "over25_modelo": 0.698,
-   "goles": 4
+   "goles": 4,
+   "id": "2026-11-25-PSG-ROM",
+   "jornada": 5
   },
   "2026-11-25-SAB-BAR": {
    "fecha": "2026-11-25",
@@ -2108,7 +2212,9 @@
     0.8883481087746504
    ],
    "over25_modelo": 0.75,
-   "goles": 5
+   "goles": 5,
+   "id": "2026-11-25-SAB-BAR",
+   "jornada": 5
   },
   "2026-11-25-SCP-MUN": {
    "fecha": "2026-11-25",
@@ -2132,7 +2238,9 @@
     0.3793646084105446
    ],
    "over25_modelo": 0.642,
-   "goles": 4
+   "goles": 4,
+   "id": "2026-11-25-SCP-MUN",
+   "jornada": 5
   },
   "2026-11-25-SHA-FEN": {
    "fecha": "2026-11-25",
@@ -2156,7 +2264,9 @@
     0.3560639479168251
    ],
    "over25_modelo": 0.532,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-25-SHA-FEN",
+   "jornada": 5
   },
   "2026-11-25-SLA-VIL": {
    "fecha": "2026-11-25",
@@ -2180,7 +2290,9 @@
     0.43690954737407306
    ],
    "over25_modelo": 0.643,
-   "goles": 1
+   "goles": 1,
+   "id": "2026-11-25-SLA-VIL",
+   "jornada": 5
   }
  }
 }
