@@ -12,8 +12,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - run: python -m futbol.datos.espn premier --comparar --dias 12 --hasta 2026-11-30
+      - run: python -m futbol.datos.espn champions --comparar --dias 12 --hasta 2026-11-30
       - run: |
-          python -m futbol.datos.espn premier --dias 6
-          python -m futbol.recuento premier
+          python -m futbol.datos.espn champions --dias 6
+          python -m futbol.recuento champions
           git status --short
