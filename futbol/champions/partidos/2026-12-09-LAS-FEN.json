@@ -1,7 +1,7 @@
 {
  "id": "2026-12-09-LAS-FEN",
- "fuente": "fotmob",
- "fuente_id": "6106407",
+ "fuente": "espn",
+ "fuente_id": "401915281",
  "match": {
   "liga": "champions",
   "temporada": "2026-27",
@@ -12,7 +12,7 @@
   "utc": "2026-12-09T20:00:00Z",
   "local": "LAS",
   "visitante": "FEN",
-  "estadio": "Raiffeisen Arena",
+  "estadio": "Raiffeisen Arena (Linz)",
   "neutral": false,
   "competicion": "liga"
  },

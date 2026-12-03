@@ -1,7 +1,7 @@
 {
  "id": "2026-12-09-SLO-SHA",
- "fuente": "fotmob",
- "fuente_id": "6106395",
+ "fuente": "espn",
+ "fuente_id": "401915282",
  "match": {
   "liga": "champions",
   "temporada": "2026-27",
@@ -12,7 +12,7 @@
   "utc": "2026-12-09T17:45:00Z",
   "local": "SLO",
   "visitante": "SHA",
-  "estadio": "Štadión Tehelné pole",
+  "estadio": "Národny Futbalovy Stadión",
   "neutral": false,
   "competicion": "liga"
  },

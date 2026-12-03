@@ -1,7 +1,7 @@
 {
  "id": "2026-12-08-ROM-SCP",
- "fuente": "fotmob",
- "fuente_id": "6106275",
+ "fuente": "espn",
+ "fuente_id": "401915288",
  "match": {
   "liga": "champions",
   "temporada": "2026-27",
@@ -12,7 +12,7 @@
   "utc": "2026-12-08T20:00:00Z",
   "local": "ROM",
   "visitante": "SCP",
-  "estadio": "Stadio Olimpico",
+  "estadio": "Olimpico",
   "neutral": false,
   "competicion": "liga"
  },

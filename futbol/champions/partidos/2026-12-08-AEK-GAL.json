@@ -1,7 +1,7 @@
 {
  "id": "2026-12-08-AEK-GAL",
- "fuente": "fotmob",
- "fuente_id": "6106403",
+ "fuente": "espn",
+ "fuente_id": "401915289",
  "match": {
   "liga": "champions",
   "temporada": "2026-27",
@@ -12,7 +12,7 @@
   "utc": "2026-12-08T20:00:00Z",
   "local": "AEK",
   "visitante": "GAL",
-  "estadio": "ALLWYN Arena",
+  "estadio": "OPAP Arena",
   "neutral": false,
   "competicion": "liga"
  },
