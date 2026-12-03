@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, RAIZ)
 
-from futbol.datos.fotmob import codigo  # noqa: E402
+from futbol.datos.fotmob import codigo, dibujo_espn  # noqa: E402
 from futbol.modelo.contexto import nombre_derbi  # noqa: E402
 
 # liga → (slug de ESPN, carpeta de la web, "competicion" en el histórico)
@@ -133,10 +133,16 @@ def normalizar(s, ev, liga, plant, jornada=None, competicion="liga"):
 
     # jugadores
     ros = {}
+    dib, formaciones = {}, {}
     for r in s.get("rosters") or []:
         c = por_id.get(str(r["team"]["id"]))
         if c:
             ros[c] = r.get("roster") or []
+            # dibujo táctico: formación y sitio [profundidad, ancho] de cada titular (lo usa la web en Alineaciones)
+            form, xy, pos_xi = dibujo_espn(r)
+            if form:
+                formaciones[c] = form
+            dib[c] = (xy, pos_xi)
     ids = {}            # (equipo, nombre ESPN) → id nuestro
     info = {}
     for t, lst in ros.items():
@@ -153,7 +159,10 @@ def normalizar(s, ev, liga, plant, jornada=None, competicion="liga"):
             if not pos or not p.get("starter"):
                 pos, lado = (fm[2] or pos or "MC", fm[3] or lado) if fm else (pos or "MC", lado)
             st = {x["name"]: x.get("value") for x in p.get("stats") or []}
+            aid = str((p.get("athlete") or {}).get("id"))
+            xy, pos_xi = dib.get(t, ({}, {}))
             info[jid] = {"t": t, "nombre": fm[1] if fm else nom, "pos": pos, "lado": lado,
+                         **({"xy": xy[aid], "pos_xi": pos_xi.get(aid)} if p.get("starter") and aid in xy else {}),
                          "dorsal": _num(p.get("jersey")), "titular": bool(p.get("starter")),
                          "entro": bool(p.get("subbedIn")), "st": st}
 
@@ -203,7 +212,8 @@ def normalizar(s, ev, liga, plant, jornada=None, competicion="liga"):
             e0 = entrada.get(jid, 0) if jugo else 0
             e1 = salida.get(jid, 90) if jugo else 0
         j = {"id": jid, "nombre": inf["nombre"], "pos": inf["pos"], "lado": inf["lado"], "dorsal": inf["dorsal"],
-             "titular": inf["titular"], "min_entra": e0, "min_sale": e1, "jugo": jugo}
+             "titular": inf["titular"], "min_entra": e0, "min_sale": e1, "jugo": jugo,
+             **{k: inf[k] for k in ("xy", "pos_xi") if inf.get(k)}}
         for k, campo in STAT_JUG.items():
             if campo == "atajadas" and (inf["pos"] != "POR" or k not in st):
                 continue
@@ -213,7 +223,8 @@ def normalizar(s, ev, liga, plant, jornada=None, competicion="liga"):
     return {"id": f"{fecha}-{L}-{V}", "fuente": "espn", "fuente_id": str(ev["id"]), "liga": liga,
             "temporada": _temporada(utc), "jornada": jornada, "fecha": fecha, "competicion": competicion,
             "local": L, "visitante": V, "arbitro": None, "derbi": bool(nombre_derbi(L, V)),
-            "equipos": equipos, "eventos": eventos, "jugadores": jugadores, "cambios": cambios}
+            "equipos": equipos, "eventos": eventos, "jugadores": jugadores, "cambios": cambios,
+            **({"formaciones": formaciones} if formaciones else {})}
 
 
 # ---------------------------------------------------------------------------------------------- comandos
