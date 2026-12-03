@@ -30,6 +30,9 @@ jobs:
       - name: Resultados del día (FotMob)
         continue-on-error: true
         run: python -m futbol.datos.fotmob historico
+      - name: Tabla de posiciones
+        continue-on-error: true
+        run: python -m futbol.tabla champions
       - name: Liquidar picks
         run: python -m futbol.recuento champions
       - name: Publicar
@@ -38,7 +41,7 @@ jobs:
         run: |
           git config user.name "ncdata-bot"
           git config user.email "ncdata-bot@users.noreply.github.com"
-          git add futbol/champions/historico futbol/champions/recuento docs/champions/data/recuento.json docs/champions/data/resultados.json
+          git add futbol/champions/historico futbol/champions/recuento docs/champions/data/recuento.json docs/champions/data/resultados.json; git add docs/champions/data/tabla.json 2>/dev/null || true
           if git diff --cached --quiet -- futbol/champions/recuento futbol/champions/historico; then echo "Sin resultados nuevos"; exit 0; fi
           git commit -m "Recuento de picks de la Champions ($(date -u +%Y-%m-%d))"
           git pull --rebase -X theirs origin main

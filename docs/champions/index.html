@@ -683,6 +683,46 @@ main:focus { outline: none }
 #tab > * { animation: up .35s ease-out both }
 .tabs button { transition: color .2s, border-color .2s }
 .pitch rect.zb { transform-box: fill-box; transform-origin: top; animation: growy .7s cubic-bezier(.2,.7,.2,1) both }
+/* Tabla de posiciones en Contexto (pedido de Nicolas, 3-dic): zonas con color propio, los dos equipos del partido resaltados con su color */
+:root { --z-ucl: #1f6fd6; --z-uel: #e07b00; --z-uecl: #0f9d8f; --z-descenso: var(--bad); --z-octavos: var(--good); --z-playoff: #1f6fd6; --z-fuera: var(--bad); --z-otra: var(--draw) }
+:root[data-theme="dark"] { --z-ucl: #5da2ff; --z-uel: #ffa53d; --z-uecl: #3fd3c3; --z-playoff: #5da2ff }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --z-ucl: #5da2ff; --z-uel: #ffa53d; --z-uecl: #3fd3c3; --z-playoff: #5da2ff } }
+.tp-sit { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-bottom: 14px }
+.tp-eq { border: 1px solid var(--line); border-top: 4px solid var(--tc); border-radius: 10px; padding: 12px; background: var(--soft); min-width: 0;
+  animation: tp-in .45s ease both; animation-delay: var(--dl, 0ms) }
+.tp-eq .hd { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.tp-eq .hd .nm { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2 }
+.tp-eq .ps { font: 700 30px/1 var(--display); text-align: right } .tp-eq .ps small { display: block; font: 500 11px var(--mono); color: var(--muted); letter-spacing: .04em; margin-top: 3px }
+.tp-zn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: 600 11px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px;
+  color: var(--zc, var(--muted)); background: color-mix(in srgb, var(--zc, var(--draw)) 13%, transparent) }
+.tp-zn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--zc, var(--draw)) }
+.tp-eq ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 13.5px }
+.tp-eq li { display: flex; gap: 8px; align-items: baseline } .tp-eq li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); transform: translateY(-1px) }
+.tp-eq li.up::before { background: var(--good) } .tp-eq li.dn::before { background: var(--bad) }
+.tp-si { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px }
+.tp-si div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; text-align: center; min-width: 0 }
+.tp-si span { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.tp-si b { font: 700 16px var(--mono) } .tp-si b.up { color: var(--good) } .tp-si b.dn { color: var(--bad) }
+table.tpos { font-size: 13.5px }
+table.tpos th, table.tpos td { padding: 6px 6px }
+table.tpos td.ps { position: relative; padding-left: 12px; width: 1%; font: 600 13px var(--mono) }
+table.tpos td.ps::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: 2px; background: var(--zc, transparent) }
+table.tpos td.eq { width: 100% } table.tpos td.eq .who { display: flex; gap: 8px }
+table.tpos td.c-f { width: 1% } table.tpos .forma { flex-wrap: nowrap }
+table.tpos td.pts { font-weight: 700 }
+table.tpos tr.yo td { background: color-mix(in srgb, var(--tc) 14%, transparent) } table.tpos tr.yo td.eq { font-weight: 700 }
+table.tpos .yo-t { font: 600 10px/1 var(--mono); letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 3px 4px; background: var(--surface) }
+table.tpos tr.zb td { border-bottom: 2px dashed color-mix(in srgb, var(--zc2, var(--line)) 70%, transparent) }
+table.tpos tr.gap td { text-align: center; color: var(--muted); padding: 2px; font: 700 13px var(--mono); letter-spacing: .3em; border-bottom: 1px solid var(--line) }
+table.tpos .forma .pill { width: 18px; height: 18px; font-size: 10.5px; border-radius: 4px }
+table.tpos tbody tr { animation: tp-in .35s ease both; animation-delay: calc(var(--i, 0) * 18ms) }
+.tp-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted) }
+.tp-leg span { display: inline-flex; align-items: center; gap: 6px } .tp-leg i { width: 10px; height: 10px; border-radius: 3px; background: var(--zc) }
+.tp-more { margin-top: 10px; width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer }
+.tp-more:hover { background: var(--soft) } .tp-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+@keyframes tp-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@container (max-width: 520px) { table.tpos .c-ge, table.tpos .c-f { display: none } }
+.tp-wrap { container-type: inline-size }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 </style>
 
@@ -1079,6 +1119,7 @@ function contexto(d, el) {
   const h = d.h2h;
   H2H_ACT = h.partidos;
   el.innerHTML = `
+  <div id="tpos" style="margin-bottom:14px"></div>
   <div class="grid2">${forma(L)}${forma(V)}</div>
   <div class="grid2" style="margin-top:14px">
     <div class="card"><h3>Árbitro · ${esc(a.nombre || "por designar")}</h3>
@@ -1095,6 +1136,101 @@ function contexto(d, el) {
   </div>
   <div class="section" style="margin-top:22px"><h2>Estilos de juego</h2><span class="eyebrow">por dónde y cómo atacan · por dónde les hacen daño</span></div>
   <div class="grid2">${estilo(d, L, V)}${estilo(d, V, L)}</div>`;
+  tablaPosHTML(d, el.querySelector("#tpos"));
+}
+/* -- Tabla de posiciones (Contexto): data/tabla.json, la escribe futbol/tabla.py en cada corrida -- */
+let TPOS;   // undefined = sin pedir; null = no hay tabla
+async function tablaPos() { if (TPOS !== undefined) return TPOS; try { TPOS = await getJSON("data/tabla.json"); } catch (e) { TPOS = null; } return TPOS; }
+const TP_BUENAS = ["ucl", "uel", "uecl", "octavos", "playoff"];
+const ptsTxt = n => `${n} ${n === 1 ? "pt" : "pts"}`;
+const ord = n => `${n}.º`;
+function tpZona(T, pos) { return T.zonas.find(z => pos >= z.desde && pos <= z.hasta); }
+function tpOrden(filas) { return filas.slice().sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf || a.pos - b.pos); }
+// Puesto que tendría con cada resultado (con la tabla de hoy, sin contar los otros partidos de la jornada)
+function tpSi(T, L, V, gl, gv) {
+  const f = T.filas.map(r => ({...r}));
+  for (const [c, a, b] of [[L, gl, gv], [V, gv, gl]]) { const r = f.find(x => x.eq === c); if (!r) continue; r.pts += a > b ? 3 : a === b ? 1 : 0; r.gf += a; r.dg += a - b; }
+  const o = tpOrden(f); return [o.findIndex(x => x.eq === L) + 1, o.findIndex(x => x.eq === V) + 1];
+}
+function tpHechos(T, r) {
+  const F = T.filas, n = F.length, h = [], rest = Math.max(0, T.jornadas - r.pj), enJuego = 3 * rest;
+  const fila = p => F[p - 1], z = tpZona(T, r.pos);
+  if (r.pos === 1) { const g = r.pts - fila(2).pts; h.push(["up", g ? `Líder, ${ptsTxt(g)} sobre el 2.º` : "Líder, empatado en puntos con el 2.º"]); }
+  else h.push(["", `A ${ptsTxt(fila(1).pts - r.pts)} del líder`]);
+  const top = T.zonas.filter(x => TP_BUENAS.includes(x.tipo)).sort((a, b) => a.desde - b.desde);
+  const malas = T.zonas.filter(x => !TP_BUENAS.includes(x.tipo) && x.tipo !== "otra");
+  if (z && TP_BUENAS.includes(z.tipo)) {
+    // margen sobre el primero que queda fuera de su zona
+    const sig = fila(z.hasta + 1);
+    if (sig) h.push(["up", `${ptsTxt(r.pts - sig.pts)} sobre el ${ord(z.hasta + 1)}, el primero fuera de ${z.tipo === "octavos" || z.tipo === "playoff" ? "zona de " + z.nombre.toLowerCase() : z.nombre}`]);
+    const mejor = top.filter(x => x.desde < z.desde).pop();
+    if (mejor) { const g = fila(mejor.hasta).pts - r.pts; if (g <= enJuego) h.push(["", `A ${ptsTxt(g)} de la zona de ${mejor.nombre} (${ord(mejor.hasta)})`]); }
+  } else {
+    const obj = top.filter(x => x.hasta < r.pos).pop();
+    if (obj) { const g = fila(obj.hasta).pts - r.pts; h.push([g <= enJuego ? "" : "dn", g <= enJuego ? `A ${ptsTxt(g)} de la zona de ${obj.nombre} (${ord(obj.hasta)})` : `Ya no alcanza la zona de ${obj.nombre}`]); }
+  }
+  for (const m of malas) {
+    if (r.pos >= m.desde) { const s = fila(m.desde - 1); if (s && !h.some(x => x[1].includes(`(${ord(m.desde - 1)})`))) h.push(["dn", m.tipo === "fuera" ? `A ${ptsTxt(s.pts - r.pts)} del ${ord(m.desde - 1)}, el último que sigue vivo` : `A ${ptsTxt(s.pts - r.pts)} de la salvación (${ord(m.desde - 1)})`]); }
+    else { const g = r.pts - fila(m.desde).pts; if (g <= Math.max(9, Math.min(enJuego, 12)) && r.pos > n / 2) h.push(["dn", `${ptsTxt(g)} sobre ${m.tipo === "fuera" ? "la eliminación" : "el descenso"} (${ord(m.desde)})`]); }
+  }
+  h.push(["", rest ? `Le quedan ${rest} ${rest === 1 ? "partido" : "partidos"}: ${enJuego} pts en juego` : "Ya jugó todos sus partidos"]);
+  return h.slice(0, 4);
+}
+async function tablaPosHTML(d, el) {
+  const T = await tablaPos();
+  if (!el.isConnected) return;
+  const m = d.match, L = m.local, V = m.visitante;
+  if (!T || !T.filas || !T.filas.length) { el.remove(); return; }
+  T.filas.forEach(r => { if (r.fm && !FM[r.eq]) FM[r.eq] = r.fm; });   // escudos aunque equipos.json no los traiga
+  const F = T.filas, rL = F.find(x => x.eq === L), rV = F.find(x => x.eq === V);
+  if (!rL && !rV) { el.remove(); return; }
+  const zc = z => z ? `var(--z-${z.tipo})` : "var(--draw)";
+  const futuro = new Date(m.utc || `${m.fecha}T${m.hora_bogota || "00:00"}:00-05:00`) > new Date();
+  let si = null;
+  if (futuro && rL && rV) { const g = tpSi(T, L, V, 1, 0), e = tpSi(T, L, V, 1, 1), p = tpSi(T, L, V, 0, 1); si = {[L]: [g[0], e[0], p[0]], [V]: [p[1], e[1], g[1]]}; }
+  const sit = (r, c, i) => { if (!r) return ""; const z = tpZona(T, r.pos);
+    const s = si && si[c], cl = v => v < r.pos ? "up" : v > r.pos ? "dn" : "";
+    return `<div class="tp-eq" style="--tc:${tcol(c)[1]};--dl:${i * 80}ms">
+      <div class="hd">${crest(c, 34)}<div class="nm">${esc(tname(c))}<span class="sub" style="display:block;font-weight:400">${r.pj} PJ · ${r.g}G ${r.e}E ${r.p}P · DG ${r.dg > 0 ? "+" : ""}${r.dg}</span></div><div class="ps">${ord(r.pos)}<small>${ptsTxt(r.pts)}</small></div></div>
+      <span class="tp-zn" style="--zc:${zc(z)}">${z ? esc(z.tipo === "descenso" ? "En descenso" : z.tipo === "fuera" ? "Hoy eliminado" : "Zona " + (z.tipo === "octavos" || z.tipo === "playoff" ? "de " + z.nombre.toLowerCase() : "de " + z.nombre)) : "Media tabla"}</span>
+      <ul>${tpHechos(T, r).map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join("")}</ul>
+      ${s ? `<div class="tp-si" title="Puesto con la tabla de hoy si este fuera el único partido de la jornada"><div><span>Si gana</span><b class="${cl(s[0])}">${ord(s[0])}</b></div><div><span>Si empata</span><b class="${cl(s[1])}">${ord(s[1])}</b></div><div><span>Si pierde</span><b class="${cl(s[2])}">${ord(s[2])}</b></div></div>` : ""}
+    </div>`; };
+  // Vista corta: líder, ±2 puestos alrededor de cada equipo y el último; la completa con un botón
+  const vis = new Set([1, F.length]);
+  for (const r of [rL, rV]) if (r) for (let k = r.pos - 2; k <= r.pos + 2; k++) if (k >= 1 && k <= F.length) vis.add(k);
+  const corta = F.length > vis.size + 1;
+  const lim = new Set(T.zonas.map(z => z.hasta).filter(h => h < F.length));
+  const filas = todo => { let out = "", prev = 0, i = 0;
+    for (const r of F) {
+      if (!todo && !vis.has(r.pos)) continue;
+      if (r.pos > prev + 1) out += `<tr class="gap" aria-hidden="true"><td colspan="9">···</td></tr>`;
+      prev = r.pos; const z = tpZona(T, r.pos), yo = r.eq === L || r.eq === V, zs = tpZona(T, r.pos + 1);
+      const borde = lim.has(r.pos) && (todo || vis.has(r.pos + 1));
+      out += `<tr class="${yo ? "yo" : ""}${borde ? " zb" : ""}" style="--i:${i++};--zc:${z ? zc(z) : "transparent"};${borde ? `--zc2:${zc(zs || z)};` : ""}${yo ? `--tc:${tcol(r.eq)[1]}` : ""}">
+        <td class="ps" title="${esc(z ? z.nombre : "")}">${r.pos}</td>
+        <td class="eq"><span class="who">${crest(r.eq, 20)}<span class="nm" title="${esc(r.nombre || tname(r.eq))}">${esc(TEAM[r.eq] ? tname(r.eq) : (r.nombre || r.eq))}</span>${yo ? `<span class="yo-t">${r.eq === L ? "LOCAL" : "VISITA"}</span>` : ""}</span></td>
+        <td class="n">${r.pj}</td><td class="n c-ge">${r.g}</td><td class="n c-ge">${r.e}</td><td class="n c-ge">${r.p}</td>
+        <td class="n">${r.dg > 0 ? "+" : ""}${r.dg}</td><td class="n pts">${r.pts}</td>
+        <td class="c-f"><span class="forma">${(r.forma || "").split("").map(x => `<span class="pill ${x}">${x}</span>`).join("")}</span></td></tr>`;
+    }
+    return out; };
+  const K = "tpos-todo";
+  let todo = !corta || store.get(K) === "1";
+  const jor = Math.max(...F.map(r => r.pj));
+  const pinta = () => {
+    el.innerHTML = `<div class="card tp-wrap">
+      <div class="toolbar"><h3>Tabla de posiciones</h3><span class="sub">${T.jornadas === 8 ? "Fase de liga" : "Liga"} · ${jor} de ${T.jornadas} jornadas${T.actualizado ? " · al " + esc(fecha(T.actualizado.slice(0, 10))) : ""}</span></div>
+      <div class="tp-sit">${sit(rL, L, 0)}${sit(rV, V, 1)}</div>
+      <div class="scroll"><table class="tpos" data-ord="no"><thead><tr><th>#</th><th style="text-align:left">Equipo</th><th title="Partidos jugados">PJ</th><th class="c-ge" title="Ganados">G</th><th class="c-ge" title="Empatados">E</th><th class="c-ge" title="Perdidos">P</th><th title="Diferencia de gol">DG</th><th>Pts</th><th class="c-f" style="text-align:left" title="Últimos 5, el más reciente a la derecha">Forma</th></tr></thead><tbody>${filas(todo)}</tbody></table></div>
+      ${corta ? `<button class="tp-more" type="button" aria-expanded="${todo}">${todo ? "Ver solo los puestos cercanos" : `Ver la tabla completa (${F.length} equipos)`}</button>` : ""}
+      <div class="tp-leg">${T.zonas.map(z => `<span style="--zc:${zc(z)}"><i></i>${esc(z.nombre)} (${z.desde === z.hasta ? ord(z.desde) : ord(z.desde) + "–" + ord(z.hasta)})</span>`).join("")}</div>
+      <p class="note">${si ? "\"Si gana / empata / pierde\" es el puesto que tendría con la tabla de hoy si este fuera el único partido de la jornada. " : ""}${T.fuente === "FotMob" ? "Tabla oficial según FotMob." : "Calculada con los resultados de la temporada: desempate por diferencia de gol y goles a favor (puede diferir del criterio oficial)."} Forma: últimos 5 partidos, el más reciente a la derecha.</p>
+    </div>`;
+    const b = el.querySelector(".tp-more");
+    if (b) b.onclick = () => { todo = !todo; store.set(K, todo ? "1" : "0"); pinta(); };
+  };
+  pinta();
 }
 function estilo(d, c, r) {
   const e = d.estilos[c], x = d.cruce[c], lz = d.liga.zonas;
