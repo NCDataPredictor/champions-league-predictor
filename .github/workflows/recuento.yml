@@ -1,10 +1,12 @@
-# Recuento nocturno de los picks de la Champions: cada noche (22:30 Bogotá) trae los resultados del día desde FotMob
-# y liquida los picks publicados (docs/champions/data/recuento.json → sección Rendimiento de la web).
-# Si ese día no hubo partidos no cambia nada y no se publica.
-name: Recuento de picks (noche)
+# Recuento de los picks de la Champions: cada hora trae los resultados de los partidos terminados (ESPN; FotMob lo
+# sigue intentando la jornada) y liquida los picks publicados (docs/champions/data/recuento.json → sección Rendimiento de la web).
+# Así el rendimiento sale 1-2 h después de cada partido, sin esperar a la noche. Si no hay partidos nuevos no se
+# publica nada (la corrida dura unos segundos).
+# Desde el 2-dic-2026 FotMob responde 401 a los scripts: los resultados llegan de futbol/datos/espn.py.
+name: Recuento de picks (cada hora)
 on:
   schedule:
-    - cron: "30 3 * * *"          # 22:30 en Bogotá (UTC-5)
+    - cron: "40 * * * *"          # cada hora (GitHub atrasa los cron: por eso no se confía en una sola corrida nocturna)
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,15 +23,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Caché de lo crudo de FotMob
-        uses: actions/cache@v4
-        with:
-          path: futbol/champions/raw
-          key: fotmob-raw-${{ github.run_id }}
-          restore-keys: fotmob-raw-
-      - name: Resultados del día (FotMob)
+      - name: Resultados de los partidos terminados (ESPN)
         continue-on-error: true
-        run: python -m futbol.datos.fotmob historico
+        run: python -m futbol.datos.espn champions
+      - name: Tabla de posiciones
+        continue-on-error: true
+        run: python -m futbol.tabla champions
       - name: Liquidar picks
         run: python -m futbol.recuento champions
       - name: Publicar
@@ -38,7 +37,7 @@ jobs:
         run: |
           git config user.name "ncdata-bot"
           git config user.email "ncdata-bot@users.noreply.github.com"
-          git add futbol/champions/historico futbol/champions/recuento docs/champions/data/recuento.json docs/champions/data/resultados.json
+          git add futbol/champions/historico futbol/champions/recuento docs/champions/data/recuento.json docs/champions/data/resultados.json; git add docs/champions/data/tabla.json 2>/dev/null || true
           if git diff --cached --quiet -- futbol/champions/recuento futbol/champions/historico; then echo "Sin resultados nuevos"; exit 0; fi
           git commit -m "Recuento de picks de la Champions ($(date -u +%Y-%m-%d))"
           git pull --rebase -X theirs origin main

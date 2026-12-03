@@ -73,9 +73,14 @@ def partido(sim, L, V):
         elif s not in ("goles", "rojas"):
             lineas = _lineas_alrededor(x, 1)
         out["totales"][s] = {"dist": _dist(x), "over": _over(x, lineas)}
+    # tarjetas = amarillas + rojas (la web las muestra juntas y deja separarlas en los gráficos)
+    x = tl["amarillas"] + tl["rojas"] + tv["amarillas"] + tv["rojas"]
+    out["totales"]["tarjetas"] = {"dist": _dist(x), "over": _over(x, _lineas_alrededor(x, 1))}
     # quién hace más (córners, tarjetas, remates): mercado típico de casas
     out["mas_que_rival"] = {s: [_r((tl[s] > tv[s]).mean()), _r((tl[s] == tv[s]).mean()), _r((tl[s] < tv[s]).mean())]
                             for s in ("corners", "amarillas", "remates", "remates_puerta", "faltas", "offsides")}
+    ta, tb = tl["amarillas"] + tl["rojas"], tv["amarillas"] + tv["rojas"]
+    out["mas_que_rival"]["tarjetas"] = [_r((ta > tb).mean()), _r((ta == tb).mean()), _r((ta < tb).mean())]
     return out
 
 
@@ -91,14 +96,18 @@ def equipo(sim, t, cod, esperado):
         else:
             lineas = _lineas_alrededor(x, 1)
         out[s] = {"esperado": _r(esperado[s], 2), "dist": _dist(x), "over": _over(x, lineas)}
+    x = st["amarillas"] + st["rojas"]
+    out["tarjetas"] = {"esperado": _r(esperado["amarillas"] + esperado["rojas"], 2), "dist": _dist(x),
+                       "over": _over(x, _lineas_alrededor(x, 1))}
     return out
 
 
 def tramos(sim, t):
     """Por tramo de 15': media simulada y prob. de que haya al menos uno (goles, córners, tarjetas…)."""
     tr = sim["tramos"][t]
-    return {s: {"media": [_r(v, 3) for v in tr[s].mean(0)], "p_alguno": [_r(v, 3) for v in (tr[s] > 0).mean(0)]}
-            for s in P.STATS_EQUIPO}
+    tr = {**{s: tr[s] for s in P.STATS_EQUIPO}, "tarjetas": tr["amarillas"].astype(np.int32) + tr["rojas"]}
+    return {s: {"media": [_r(v, 3) for v in x.mean(0)], "p_alguno": [_r(v, 3) for v in (x > 0).mean(0)]}
+            for s, x in tr.items()}
 
 
 def jugadores(sim, t, eq):
