@@ -684,6 +684,31 @@ main:focus { outline: none }
 .tabs button { transition: color .2s, border-color .2s }
 .pitch rect.zb { transform-box: fill-box; transform-origin: top; animation: growy .7s cubic-bezier(.2,.7,.2,1) both }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+/* rendimiento por jornada (3-dic): una fila por jornada que se abre */
+.jrs { display: grid; gap: 8px }
+.jr { padding: 0; overflow: hidden }
+.jr > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px }
+.jr > summary::-webkit-details-marker { display: none }
+.jr > summary:hover { background: var(--soft) }
+.jr > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px }
+.jr-t { display: grid; gap: 2px; flex: 1 1 130px; min-width: 0 }
+.jr-t b { font: 700 16px/1.2 var(--display) } .jr-t > span { font: 500 12px var(--mono); color: var(--muted) }
+.jr-k { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font: 600 14px var(--mono); font-variant-numeric: tabular-nums }
+.jr-l { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 5px }
+.jr-bar { width: 56px; height: 6px; border-radius: 3px; background: var(--bad-soft); overflow: hidden }
+.jr-bar i { display: block; height: 100%; background: var(--good); border-radius: 3px; transition: width .5s ease }
+.jr .jr-g { color: var(--good) } .jr .jr-r { color: var(--bad) }
+.jr-cv { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); margin-left: auto }
+.jr-cv::before { content: "▾"; font-size: 13px; transition: transform .2s ease; transform: rotate(-90deg) }
+.jr[open] > summary .jr-cv::before { transform: none }
+.jr-b { padding: 12px 14px 14px; border-top: 1px solid var(--line) }
+.jr-b .scroll table { width: 100% }
+.jr-st { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
+.jr-chip { display: inline-flex; align-items: center; gap: 5px; font: 500 12px var(--mono); padding: 4px 9px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line) }
+.jr-chip .ico { width: 13px; height: 13px }
+.jr-h { margin: 16px 0 6px; display: flex; align-items: baseline; gap: 8px; font-size: 15px }
+@media (max-width: 520px) { .jr-k { width: 100%; order: 3 } .jr-cv { order: 2 } }
+@media (prefers-reduced-motion: reduce) { .jr-cv::before, .jr-bar i { transition: none } }
 </style>
 
 <header class="banner gutter">
@@ -1308,49 +1333,92 @@ function picksPartido(d, el) {
   bindPicks(el, rows);
 }
 
-/* -- Rendimiento: picks publicados liquidados cada noche con el resultado real (data/recuento.json) -- */
+/* -- Rendimiento: picks publicados liquidados cada noche con el resultado real (data/recuento.json) --
+   3-dic (pedido de Nicolas): arriba solo el total general; debajo, una fila por jornada (las 10 últimas) que se
+   abre para ver sus picks y el 1X2 de sus partidos. Las jornadas las arma futbol/recuento.py ("jornadas"). */
+const REND_OPEN = "rend-jr";
+function rendJornadas(R) {
+  if (R.jornadas) return R.jornadas;
+  // recuento.json viejo (sin "jornadas"): se agrupa por día
+  const g = {};
+  R.picks.forEach(k => (g[k.fecha] = g[k.fecha] || {jornada: k.fecha, desde: k.fecha, hasta: k.fecha, picks: []}).picks.push(k));
+  return Object.values(g).sort((a, b) => b.desde < a.desde ? -1 : 1).map(j => {
+    const h = j.picks.filter(k => k.estado === "ganado" || k.estado === "perdido"), gn = h.filter(k => k.estado === "ganado").length, u = h.reduce((s, k) => s + k.u, 0);
+    return {...j, resumen: {n: h.length, ganados: gn, perdidos: h.length - gn, acierto: h.length ? gn / h.length : null, unidades: u, roi: h.length ? u / h.length : null,
+      p_media: h.length ? h.reduce((s, k) => s + (k.p || 0), 0) / h.length : null}, por_stat: {}, partidos_1x2: null};
+  });
+}
 async function rendimiento() {
   $("#app").innerHTML = `<p class="empty">Cargando rendimiento…</p>`;
   let R; try { R = await getJSON("data/recuento.json"); } catch (e) { R = null; }
   if (!R || !R.resumen.n) { $("#app").innerHTML = `<div class="section"><h2>Rendimiento de los picks</h2></div><div class="card callout">Todavía no hay picks liquidados. El recuento se actualiza cada noche de partido con los resultados reales.</div>`; return; }
   const sg = u => (u >= 0 ? "+" : "") + (+u).toFixed(2);
   const kpi = (t, r) => `<div class="tile"><span>${t}</span><b>${r.n ? pct(r.acierto) : "–"}</b><span class="sub">${r.ganados}/${r.n} · ${sg(r.unidades)} u${r.n ? ` · ROI ${(r.roi * 100).toFixed(1)}%` : ""}</span></div>`;
-  const tabla = (titulo, obj, nom) => `<div class="card scroll reveal" style="padding:6px 10px"><table>
-      <tr><th style="text-align:left">${titulo}</th><th>Picks</th><th>Acierto</th><th>Prob. media</th><th>Cuota media</th><th>Unid.</th><th>ROI</th></tr>
-      ${Object.entries(obj).filter(([, r]) => r.n).map(([k, r]) => `<tr><td style="text-align:left" data-sort="${esc(k)}">${nom(k)}</td><td class="n" data-sort="${r.n}">${r.ganados}/${r.n}</td>
-        <td class="p">${pct(r.acierto)}</td><td class="n">${pct(r.p_media)}</td><td class="n">${f2(r.cuota_media)}</td>
-        <td class="n" style="color:${r.unidades >= 0 ? "var(--ok, #138a4b)" : "var(--hot, #c62828)"}">${sg(r.unidades)}</td><td class="n">${(r.roi * 100).toFixed(1)}%</td></tr>`).join("")}</table></div>`;
-  const C = R.calibracion_1x2 || {}, RES = ["Local", "Empate", "Visitante"];
-  const res = R.resumen;
+  const C = R.calibracion_1x2 || {}, RES = ["Local", "Empate", "Visitante"], res = R.resumen;
+  const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], dm = s => [+s.slice(8, 10), MES[+s.slice(5, 7) - 1]];
+  const rango = j => { const [d1, m1] = dm(j.desde), [d2, m2] = dm(j.hasta); return j.desde === j.hasta ? fecha(j.desde) : m1 === m2 ? `${d1}–${d2} ${m1}` : `${d1} ${m1} – ${d2} ${m2}`; };
+  const nombre = j => typeof j.jornada === "number" ? `Jornada ${j.jornada}` : esc(fecha(j.jornada));
+  const JS = rendJornadas(R).slice(0, 10);
+  let abierta = null; try { abierta = sessionStorage.getItem(REND_OPEN); } catch (e) { /* sin almacenamiento */ }
+  const clave = j => `${j.temporada || ""}-${j.jornada}`;
+  const ESTADO = {ganado: "ok", perdido: "hot"};
+  const jornadaHTML = (j, i) => {
+    const r = j.resumen, de = x => (x.jornada ?? x.fecha) === j.jornada && x.fecha >= j.desde && x.fecha <= j.hasta;
+    const xs = R.picks.filter(de);
+    const ps = (R.partidos || []).filter(de);
+    const P1 = j.partidos_1x2, abre = abierta ? abierta === clave(j) : i === 0;
+    const uCls = r.unidades >= 0 ? "jr-g" : "jr-r";
+    const stats = Object.entries(j.por_stat || {}).filter(([, s]) => s.n);
+    return `<details class="card jr reveal" data-jr="${esc(clave(j))}"${abre ? " open" : ""}>
+      <summary>
+        <span class="jr-t"><b>${nombre(j)}</b><span>${esc(rango(j))}</span></span>
+        <span class="jr-k">
+          ${r.n ? `<span class="jr-n" title="Picks acertados"><span class="jr-l">Picks</span>${r.ganados}/${r.n}</span>
+          <span class="jr-bar" role="img" aria-label="Acierto ${pct(r.acierto)}"><i style="width:${Math.round(r.acierto * 100)}%"></i></span>
+          <b class="jr-u ${uCls}">${sg(r.unidades)} u</b>` : `<span class="jr-n">sin picks</span>`}
+          ${P1 && P1.n ? `<span class="jr-n" title="Partidos en los que acertó el favorito del modelo"><span class="jr-l">1X2</span>${P1.favorito_modelo}/${P1.n}</span>` : ""}
+        </span>
+        <span class="jr-cv" aria-hidden="true"></span>
+      </summary>
+      <div class="jr-b">
+        <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+          <div class="tile"><span>Picks acertados</span><b>${r.n ? `${r.ganados}/${r.n}` : "–"}</b><span class="sub">${r.n ? `${pct(r.acierto)} · el modelo esperaba ${pct(r.p_media)}` : "ningún pick liquidado"}</span></div>
+          <div class="tile"><span>Unidades</span><b class="${uCls}">${r.n ? sg(r.unidades) : "–"}</b><span class="sub">${r.n ? `ROI ${(r.roi * 100).toFixed(1)}%` : "1 unidad por pick"}</span></div>
+          ${P1 && P1.n ? `<div class="tile"><span>Favorito del modelo acertó</span><b>${P1.favorito_modelo}/${P1.n}</b><span class="sub">${P1.n_mercado ? `el del mercado: ${P1.favorito_mercado}/${P1.n_mercado}` : "partidos de la jornada"}</span></div>` : ""}
+          ${j.errores_cuota && j.errores_cuota.n ? `<div class="tile"><span>Errores de cuota</span><b>${j.errores_cuota.ganados}/${j.errores_cuota.n}</b><span class="sub">${sg(j.errores_cuota.unidades)} u</span></div>` : ""}
+        </div>
+        ${stats.length ? `<div class="jr-st">${stats.map(([s, x]) => `<span class="jr-chip">${ic(s)}${esc(STAT[s] || s)} <b>${x.ganados}/${x.n}</b> <span class="${x.unidades >= 0 ? "jr-g" : "jr-r"}">${sg(x.unidades)}</span></span>`).join("")}</div>` : ""}
+        ${xs.length ? `<h3 class="jr-h">Picks liquidados <span class="eyebrow">${xs.length}</span></h3>
+        <div class="scroll"><table>
+          <tr><th style="text-align:left">Pick</th><th>Partido</th><th>Cuota</th><th>Prob.</th><th>Real</th><th>Estado</th><th>Unid.</th></tr>
+          ${xs.map(k => `<tr><td style="text-align:left;white-space:normal;min-width:170px" data-sort="${esc(pickTxt(k))}">${ic(k.stat)}${esc(pickTxt(k))}${k.error_cuota ? ' <span class="tag hot">error</span>' : ""}</td>
+            <td data-sort="${esc(k.fecha)}"><a href="#${esc(k.id)}">${esc(tname(k.local))} – ${esc(tname(k.visitante))}</a><br><span class="sub">${esc(fecha(k.fecha))}</span></td>
+            <td class="n">${f2(k.cuota)}</td><td class="p">${pct(k.p)}</td><td class="n"><b>${k.real ?? "–"}</b></td>
+            <td><span class="tag ${ESTADO[k.estado] || ""}">${k.estado}</span></td><td class="n ${k.u > 0 ? "pos" : ""}" style="${k.u < 0 ? "color:var(--bad)" : ""}">${sg(k.u)}</td></tr>`).join("")}
+        </table></div>` : ""}
+        ${ps.length ? `<h3 class="jr-h">Resultado de los partidos (1X2)</h3>
+        <div class="scroll"><table>
+          <tr><th style="text-align:left">Partido</th><th>Marcador</th><th>Modelo 1·X·2</th><th>Mercado 1·X·2</th><th>Favorito del modelo</th></tr>
+          ${ps.map(p => { const fav = p.modelo.indexOf(Math.max(...p.modelo));
+            return `<tr><td style="text-align:left" data-sort="${esc(tname(p.local) + " " + tname(p.visitante))}"><span class="who" style="gap:6px">${crest(p.local, 18)}${esc(tname(p.local))} – ${esc(tname(p.visitante))}${crest(p.visitante, 18)}</span></td>
+            <td class="n"><b>${esc(p.marcador)}</b></td><td class="n">${p.modelo.map((x, i) => i === p.resultado ? `<b>${pct(x)}</b>` : pct(x)).join(" · ")}</td>
+            <td class="n">${p.mercado ? p.mercado.map((x, i) => i === p.resultado ? `<b>${pct(x)}</b>` : pct(x)).join(" · ") : "–"}</td>
+            <td><span class="tag ${fav === p.resultado ? "ok" : "hot"}">${fav === p.resultado ? "acertó" : "falló"} · ${RES[p.resultado]}</span></td></tr>`; }).join("")}
+        </table></div>
+        <p class="note">En negrita, la probabilidad que el modelo y el mercado le daban a lo que pasó.</p>` : ""}
+      </div></details>`;
+  };
   $("#app").innerHTML = `
     <div class="section"><h2>Rendimiento de los picks</h2><span class="eyebrow">actualizado ${esc(R.actualizado.replace("T", " "))} UTC · 1 unidad por pick</span></div>
     <div class="tiles reveal" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi("Todos los picks", res)}${R.errores_cuota.n ? kpi("Errores de cuota", R.errores_cuota) : ""}
-      <div class="tile"><span>Acierto esperado</span><b>${pct(res.p_media)}</b><span class="sub">lo que el modelo esperaba acertar</span></div></div>
+      <div class="tile"><span>Acierto esperado</span><b>${pct(res.p_media)}</b><span class="sub">lo que el modelo esperaba acertar</span></div>
+      ${C.n ? `<div class="tile"><span>Favorito del modelo acertó</span><b>${pct(C.acierto_favorito_modelo)}</b><span class="sub">${C.n} partidos${C.n_mercado ? ` · mercado ${pct(C.acierto_favorito_mercado)}` : ""}</span></div>` : ""}</div>
     <p class="note">Se liquidan cada noche de partido los picks que la página mostró antes del inicio, con la cuota publicada. Si el acierto real queda muy por debajo del esperado durante varias jornadas, el modelo está sobrestimando.</p>
-    <div class="section" style="margin-top:22px"><h2>Por estadística</h2></div>${tabla("Estadística", R.por_stat, k => `${ic(k)}${esc(STAT[k] || k)}`)}
-    <div class="section" style="margin-top:22px"><h2>Por jornada</h2></div>${tabla("Fecha", R.por_fecha, k => esc(fecha(k)))}
-    ${Object.keys(R.por_casa).length > 1 ? `<div class="section" style="margin-top:22px"><h2>Por casa</h2></div>${tabla("Casa", R.por_casa, k => esc(k))}` : ""}
-    <div class="section" style="margin-top:22px"><h2>Resultado del partido (1X2)</h2><span class="eyebrow">${C.n} partidos</span></div>
-    <div class="tiles reveal" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
-      <div class="tile"><span>Favorito del modelo acertó</span><b>${pct(C.acierto_favorito_modelo)}</b></div>
-      ${C.n_mercado ? `<div class="tile"><span>Favorito del mercado acertó</span><b>${pct(C.acierto_favorito_mercado)}</b><span class="sub">${C.n_mercado} partidos con consenso</span></div>
-      <div class="tile"><span>Log loss modelo vs mercado</span><b>${f2(C.logloss_modelo_mismos)} / ${f2(C.logloss_mercado)}</b><span class="sub">más bajo = mejor</span></div>` : ""}</div>
-    <div class="card scroll reveal" style="margin-top:10px;padding:6px 10px"><table>
-      <tr><th style="text-align:left">Partido</th><th>Marcador</th><th>Modelo 1·X·2</th><th>Mercado 1·X·2</th><th>Acertó</th></tr>
-      ${R.partidos.map(p => { const fav = p.modelo.indexOf(Math.max(...p.modelo));
-        return `<tr><td style="text-align:left" data-sort="${esc(tname(p.local) + " " + tname(p.visitante))}"><span class="who" style="gap:6px">${crest(p.local, 18)}${esc(tname(p.local))} – ${esc(tname(p.visitante))}${crest(p.visitante, 18)}</span></td>
-        <td class="n"><b>${esc(p.marcador)}</b></td><td class="n">${p.modelo.map((x, i) => i === p.resultado ? `<b>${pct(x)}</b>` : pct(x)).join(" · ")}</td>
-        <td class="n">${p.mercado ? p.mercado.map((x, i) => i === p.resultado ? `<b>${pct(x)}</b>` : pct(x)).join(" · ") : "–"}</td>
-        <td><span class="tag ${fav === p.resultado ? "ok" : "hot"}">${fav === p.resultado ? "sí" : "no"} · ${RES[p.resultado]}</span></td></tr>`; }).join("")}
-    </table></div>
-    <div class="section" style="margin-top:22px"><h2>Picks liquidados</h2><span class="eyebrow">${R.picks.length}</span></div>
-    <div class="card scroll reveal" style="padding:6px 10px"><table>
-      <tr><th style="text-align:left">Pick</th><th>Partido</th><th>Cuota</th><th>Prob.</th><th>Real</th><th>Estado</th><th>Unid.</th></tr>
-      ${R.picks.map(k => `<tr><td style="text-align:left;white-space:normal" data-sort="${esc(pickTxt(k))}">${ic(k.stat)}${esc(pickTxt(k))}${k.error_cuota ? ' <span class="tag hot">error</span>' : ""}</td>
-        <td data-sort="${esc(k.fecha)}">${esc(tname(k.local))} – ${esc(tname(k.visitante))}<br><span class="sub">${esc(fecha(k.fecha))}</span></td>
-        <td class="n">${f2(k.cuota)}</td><td class="p">${pct(k.p)}</td><td class="n">${k.real ?? "–"}</td>
-        <td><span class="tag ${k.estado === "ganado" ? "ok" : k.estado === "perdido" ? "hot" : ""}">${k.estado}</span></td><td class="n">${sg(k.u)}</td></tr>`).join("")}
-    </table></div>`;
+    <div class="section" style="margin-top:22px"><h2>Por jornada</h2><span class="eyebrow">${JS.length === 1 ? "la última" : `las últimas ${JS.length}`} · toca una para ver sus picks</span></div>
+    <div class="jrs">${JS.map(jornadaHTML).join("")}</div>
+    <p class="note">Se guardan las últimas 10 jornadas; el total de arriba suma también las anteriores.</p>`;
+  $("#app").querySelectorAll("details.jr").forEach(d => d.addEventListener("toggle", () => {
+    try { if (d.open) sessionStorage.setItem(REND_OPEN, d.dataset.jr); } catch (e) { /* sin almacenamiento */ } }));
 }
 
 /* -- Mis picks: guardados en este navegador, liquidados con los resultados reales -- */
