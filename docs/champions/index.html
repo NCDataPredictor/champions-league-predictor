@@ -857,6 +857,7 @@ const STATS_EQ_OLD = ["goles", "remates", "remates_puerta", "corners", "faltas",
 const STATS_EQ = ["goles", "remates", "remates_puerta", "corners", "faltas", "tarjetas", "offsides", "pases"];
 // Tarjetas: una sola opción (amarillas + rojas). Dentro de los gráficos se separan con el selector Ambas / Amarillas / Rojas.
 // Los JSON viejos (sin "tarjetas" simuladas) siguen con amarillas y rojas por separado.
+// Resumen (estadísticas de equipo) y Contexto siempre muestran amarillas y rojas por separado (STATS_EQ_OLD).
 const SEQ = d => (d.equipos[d.match.local] || {}).tarjetas ? STATS_EQ : STATS_EQ_OLD;
 const TJ = ["tarjetas", "amarillas", "rojas"], esTj = s => TJ.includes(s);
 let TARJ = (() => { try { const v = localStorage.getItem("tarj"); return TJ.includes(v) ? v : "tarjetas"; } catch (e) { return "tarjetas"; } })();
@@ -1120,14 +1121,14 @@ function resumen(d, el) {
     <div class="toolbar"><h3>Estadísticas de equipo</h3><span class="sub">media esperada · debajo, el rango habitual (8 de cada 10 simulaciones)</span></div>
     <div class="scroll"><table class="tstats">
       <tr><th>Estadística</th><th class="cl"><span class="who">${crest(L, 18)}${esc(L)}</span></th><th class="cv"><span class="who">${crest(V, 18)}${esc(V)}</span></th><th class="ct">Total partido</th><th style="text-align:left">¿Quién hace más?</th></tr>
-      ${SEQ(d).map(s => { const a = d.equipos[L][s].dist, b = d.equipos[V][s].dist, t = pa.totales[s].dist;
+      ${STATS_EQ_OLD.map(s => { const a = d.equipos[L][s].dist, b = d.equipos[V][s].dist, t = pa.totales[s].dist;
         const mq = pa.mas_que_rival[s] || (s === "goles" ? pa["1x2"] : null);
         let cmp = `<span class="sub">–</span>`;
         if (mq) { const w = mq[0] >= mq[2] ? L : V, pw = Math.max(mq[0], mq[2]);
           cmp = `<div class="cmp-l">${crest(w, 18)}${esc(w)} <span class="p ${pw >= .55 ? "hi" : ""}">${pct(pw)}</span> <span class="sub">${s === "goles" ? "gana" : "hace más"}</span></div>
             <div class="split" title="${esc(L)} ${pct(mq[0])} · iguales ${pct(mq[1])} · ${esc(V)} ${pct(mq[2])}"><i style="width:${mq[0] * 100}%;background:${tcol(L)[1]}"></i><i class="e" style="width:${mq[1] * 100}%"></i><i style="width:${mq[2] * 100}%;background:${tcol(V)[1]}"></i></div>
             <div class="split-l"><span>${esc(L)} ${pct(mq[0])}</span><span>${s === "goles" ? "empate" : "iguales"} ${pct(mq[1])}</span><span>${esc(V)} ${pct(mq[2])}</span></div>`; }
-        return `<tr><td data-sort="${esc(STAT[s])}"><b>${lbl(s)}</b><span class="lg">Liga: ${f1(d.liga.medias[s])} por equipo${s === "tarjetas" ? ` (${f1(d.liga.medias.amarillas)} amarillas, ${f2(d.liga.medias.rojas)} rojas)` : ""}</span></td><td class="n cl"><b>${f1(a.media)}</b><br><span class="sub">${a.p10}–${a.p90}</span></td><td class="n cv"><b>${f1(b.media)}</b><br><span class="sub">${b.p10}–${b.p90}</span></td><td class="n ct"><b>${f1(t.media)}</b><br><span class="sub">${t.p10}–${t.p90}</span></td><td class="cmp">${cmp}</td></tr>`; }).join("")}
+        return `<tr><td data-sort="${esc(STAT[s])}"><b>${lbl(s)}</b><span class="lg">Liga: ${f1(d.liga.medias[s])} por equipo</span></td><td class="n cl"><b>${f1(a.media)}</b><br><span class="sub">${a.p10}–${a.p90}</span></td><td class="n cv"><b>${f1(b.media)}</b><br><span class="sub">${b.p10}–${b.p90}</span></td><td class="n ct"><b>${f1(t.media)}</b><br><span class="sub">${t.p10}–${t.p90}</span></td><td class="cmp">${cmp}</td></tr>`; }).join("")}
     </table></div>
     <p class="note">"Liga" es lo que hace un equipo promedio en nuestro histórico (últimos partidos de los equipos de la Champions) en un partido, para comparar. "¿Quién hace más?" es la probabilidad de que ese equipo termine con más que el rival en esa estadística.</p>
   </div>
@@ -1169,7 +1170,7 @@ function contexto(d, el) {
     const u = d.forma[c] || [];
     const avg = (k, s) => u.length ? u.reduce((a, x) => a + x[k][s], 0) / u.length : null;
     return `<div class="card" style="border-top:4px solid ${tcol(c)[1]}"><div class="toolbar"><h3 class="who" style="gap:8px">${crest(c, 26)}${esc(tname(c))} · últimos ${u.length}</h3><div class="forma">${u.slice().reverse().map(x => `<span class="pill ${x.res}" title="${esc(x.fecha)} ${x.local ? "vs" : "en"} ${esc(x.rival)} ${x.gf}-${x.gc}">${x.res}</span>`).join("")}</div></div>
-      <div class="scroll"><table><tr><th>Por partido</th><th>A favor</th><th>En contra</th><th>Prom. liga</th></tr>${STATS_EQ.map(s => `<tr><td>${lbl(s)}</td><td class="n">${f1(avg("favor", s))}</td><td class="n">${f1(avg("contra", s))}</td><td class="n">${f1(d.liga.medias[s])}</td></tr>`).join("")}</table></div>
+      <div class="scroll"><table><tr><th>Por partido</th><th>A favor</th><th>En contra</th><th>Prom. liga</th></tr>${STATS_EQ_OLD.map(s => `<tr><td>${lbl(s)}</td><td class="n">${f1(avg("favor", s))}</td><td class="n">${f1(avg("contra", s))}</td><td class="n">${f1(d.liga.medias[s])}</td></tr>`).join("")}</table></div>
       <details style="margin-top:8px"><summary class="sub">Partido a partido</summary><div class="scroll"><table><tr><th>Fecha</th><th>Rival</th><th>Res.</th><th>Rem.</th><th>Córn.</th><th>Faltas</th><th>Amar.</th></tr>${u.slice().reverse().map(x => `<tr><td data-sort="${esc(x.fecha)}">${esc(x.fecha.slice(5))}${x.derbi ? " ★" : ""}</td><td>${x.local ? "vs" : "en"} ${badge(x.rival)}</td><td><span class="pill ${x.res}">${x.gf}-${x.gc}</span></td><td class="n">${x.favor.remates}-${x.contra.remates}</td><td class="n">${x.favor.corners}-${x.contra.corners}</td><td class="n">${x.favor.faltas}-${x.contra.faltas}</td><td class="n">${x.favor.amarillas}-${x.contra.amarillas}</td></tr>`).join("")}</table></div></details></div>`;
   };
   const a = d.arbitro;
