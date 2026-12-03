@@ -108,6 +108,8 @@ def preparar_equipo(db, partido, eq):
         jug.append({
             "id": jid, "nombre": j["nombre"], "pos": j["pos"], "grupo": g, "lado": j.get("lado", "centro"),
             "dorsal": j.get("dorsal"),
+            # sitio medio en el dibujo táctico de sus últimas 6 titularidades (para la XI prevista de la web)
+            **({"xy": _xy_medio(j["xy_u"][-6:]), "xy_form": _xy_por_formacion(j["xy_u"])} if j.get("xy_u") else {}),
             "p_titular": round(min(0.97, p_tit), 3), "titular_u10": j["titular_u10"], "convocado_u10": j["convocado_u10"],
             "salida": _stats_salida(j["min_salida"][-15:]),
             "p_entra": round(min(0.9, entradas / n10), 3) if entradas else 0.05,
@@ -173,6 +175,20 @@ def preparar_equipo(db, partido, eq):
     prec = (de.get("pases_ok", 0) + 0.84 * 3000) / (de.get("pases_tot", 0) + 3000)
     return {"equipo": eq, "jugadores": jugadores_ok, "xi": xi_ids, "estado_alineacion": estado or "prevista (últimos 10)",
             "bajas": impacto, "precision_pase": round(prec, 4)}
+
+
+def _xy_medio(xs):
+    return [round(sum(v[i] for v in xs) / len(xs), 3) for i in (0, 1)]
+
+
+def _xy_por_formacion(xs):
+    """Sitio medio del jugador en cada formación en que fue titular (un lateral de una línea de 4 es carrilero
+    en una de 3: mezclarlas lo deja a medio camino)."""
+    por = {}
+    for v in xs:
+        if len(v) > 2 and v[2]:
+            por.setdefault(v[2], []).append(v)
+    return {f: _xy_medio(vs) for f, vs in por.items()}
 
 
 def _xi_por_frecuencia(cands):

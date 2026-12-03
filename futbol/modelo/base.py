@@ -275,6 +275,9 @@ def _jugadores(ps, temporada, temporada_ant):
                 rec["nombre"] = j["nombre"]
                 rec["pos"] = j.get("pos", rec["pos"])
                 rec["lado"] = j.get("lado", rec["lado"])
+                if j.get("titular"):   # dónde juega cuando es titular (el puesto y el dibujo salen de aquí, no de sus cambios)
+                    rec.setdefault("_tit", []).append((j.get("pos"), j.get("lado"),
+                                                        j.get("xy") and [*j["xy"], (p.get("formaciones") or {}).get(eq)]))
                 mins = max(0, j.get("min_sale", 90) - j.get("min_entra", 0)) if j.get("jugo", True) else 0
                 bucket = rec["act"] if actual else (rec["ant"] if p["temporada"] == temporada_ant else None)
                 if bucket is not None and mins > 0:
@@ -297,6 +300,20 @@ def _jugadores(ps, temporada, temporada_ant):
                 rec["partidos"].append({"id": p["id"], "fecha": p["fecha"], "titular": bool(j.get("titular")), "min": mins,
                                         "rival": _rival(p, eq),
                                         **{s: j.get(s, 0) for s in P.STATS_JUGADOR}})
+    # Puesto = el más repetido en sus últimas 10 titularidades (antes: el del último partido, y si había entrado
+    # de cambio quedaba "centro": un extremo salía de DC y un lateral de DFC). xy_u: su sitio en el dibujo táctico.
+    for eq in J:
+        for rec in J[eq].values():
+            tit = rec.pop("_tit", [])[-10:]
+            if not tit:
+                continue
+            for k, i in (("pos", 0), ("lado", 1)):
+                vals = [x[i] for x in tit if x[i]]
+                if vals:
+                    rec[k] = max(set(vals), key=lambda v: (vals.count(v), max(n for n, w in enumerate(vals) if w == v)))
+            xy = [x[2] for x in tit if x[2]]
+            if xy:
+                rec["xy_u"] = xy
     # Banda de cada jugador según dónde remata (más fiable que la posición del dibujo táctico): con 6+ remates
     # con zona, si más del 50% caen por un lado, ese es su lado.
     zonas_j = defaultdict(lambda: defaultdict(int))
