@@ -557,6 +557,15 @@ dialog.sheet::backdrop { background: rgba(5, 6, 25, .55); backdrop-filter: blur(
 .cb-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--muted); font: 400 16px/1 var(--body); cursor: pointer; padding: 0 }
 .cb-x:hover { color: var(--bad); border-color: var(--bad) }
 .seg.sm button { padding: 2px 9px; font-size: 11px }
+/* selector de tarjetas (Ambas / Amarillas / Rojas) */
+.tj-row { margin: 0 0 10px } .tj-row:empty { display: none }
+.seg.tj { flex-wrap: wrap; max-width: 100% }
+.seg.tj button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; min-height: 32px }
+.seg.tj button .ico { margin: 0; width: 14px; height: 14px }
+.seg.tj button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.mb-c.tjc i { background: #F5C518; overflow: visible } .mb-c.tjc.rojas i { background: #DB052B }
+.mb-c.tjc i em { position: absolute; left: 0; right: 0; top: 0; background: #DB052B; border-radius: 4px 4px 0 0 }
+.mb-cnt.tjk b { color: var(--ink) }
 .cb-foot { flex: none; display: grid; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line) }
 .cb-foot[hidden] { display: none }
 .cb-foot .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)) } .cb-foot .tile span { min-height: 0 }
@@ -804,7 +813,26 @@ const ICO = {
 };
 const ic = k => ICO[k] || "";
 const lbl = s => `${ic(s)}${STAT[s]}`;
-const STATS_EQ = ["goles", "remates", "remates_puerta", "corners", "faltas", "amarillas", "rojas", "offsides", "pases"];
+const STATS_EQ_OLD = ["goles", "remates", "remates_puerta", "corners", "faltas", "amarillas", "rojas", "offsides", "pases"];
+const STATS_EQ = ["goles", "remates", "remates_puerta", "corners", "faltas", "tarjetas", "offsides", "pases"];
+// Tarjetas: una sola opción (amarillas + rojas). Dentro de los gráficos se separan con el selector Ambas / Amarillas / Rojas.
+// Los JSON viejos (sin "tarjetas" simuladas) siguen con amarillas y rojas por separado.
+const SEQ = d => (d.equipos[d.match.local] || {}).tarjetas ? STATS_EQ : STATS_EQ_OLD;
+const TJ = ["tarjetas", "amarillas", "rojas"], esTj = s => TJ.includes(s);
+let TARJ = (() => { try { const v = localStorage.getItem("tarj"); return TJ.includes(v) ? v : "tarjetas"; } catch (e) { return "tarjetas"; } })();
+const setTarj = v => { TARJ = v; try { localStorage.setItem("tarj", v); } catch (e) {} };
+const tjEf = s => s === "tarjetas" ? TARJ : s;
+const tjNom = v => v === "tarjetas" ? "Ambas" : STAT[v];
+// Selector de tarjetas: fn(valor) redibuja lo que dependa de él
+const tjSeg = (fn, cur) => `<span class="seg tj" role="group" aria-label="Qué tarjetas ver" data-tjr="${reg(fn)}">${TJ.map(v => `<button type="button" data-tj="${v}" aria-pressed="${v === cur}">${ic(v)}${tjNom(v)}</button>`).join("")}</span>`;
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tj]"); if (!b) return; const g = b.closest("[data-tjr]"); if (g) REG[+g.dataset.tjr](b.dataset.tj); });
+// Lo que es suma directa se completa en la página (medias de la liga e histórico por tramo)
+function prepTarj(d) {
+  const sum = (a, b) => Array.isArray(a) ? a.map((x, i) => x + ((b || [])[i] || 0)) : (a || 0) + (b || 0);
+  const m = (d.liga || {}).medias; if (m && m.tarjetas == null && m.amarillas != null) m.tarjetas = sum(m.amarillas, m.rojas);
+  for (const t of Object.values(d.tramos_hist || {})) for (const k of ["favor", "contra"]) { const x = t[k]; if (x && !x.tarjetas && x.amarillas) x.tarjetas = sum(x.amarillas, x.rojas); }
+  return d;
+}
 const STATS_J = ["remates", "remates_puerta", "faltas_recibidas", "faltas_cometidas", "pases", "atajadas"];
 const TRAMOS = ["0-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"];
 const ZONA = {izq: "Izquierda", centro: "Centro", der: "Derecha"};
@@ -855,7 +883,7 @@ let RC = null, RCK = {};
 const rcKey = k => [k.id, k.tipo, k.jugador, k.stat, k.linea, k.lado].join("|");
 const empezo = p => new Date(`${p.fecha}T${p.hora_bogota || "00:00"}:00-05:00`) <= new Date();
 async function getJSON(u) { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
-async function partido(id) { return CACHE[id] || (CACHE[id] = await getJSON("data/" + encodeURIComponent(id) + ".json")); }
+async function partido(id) { return CACHE[id] || (CACHE[id] = prepTarj(await getJSON("data/" + encodeURIComponent(id) + ".json"))); }
 
 async function init() {
   try { Object.entries(await getJSON("data/equipos.json")).forEach(([c, x]) => { FM[c] = x.fm; }); } catch (e) {}
@@ -1052,33 +1080,36 @@ function resumen(d, el) {
     <div class="toolbar"><h3>Estadísticas de equipo</h3><span class="sub">media esperada · debajo, el rango habitual (8 de cada 10 simulaciones)</span></div>
     <div class="scroll"><table class="tstats">
       <tr><th>Estadística</th><th class="cl"><span class="who">${crest(L, 18)}${esc(L)}</span></th><th class="cv"><span class="who">${crest(V, 18)}${esc(V)}</span></th><th class="ct">Total partido</th><th style="text-align:left">¿Quién hace más?</th></tr>
-      ${STATS_EQ.map(s => { const a = d.equipos[L][s].dist, b = d.equipos[V][s].dist, t = pa.totales[s].dist;
+      ${SEQ(d).map(s => { const a = d.equipos[L][s].dist, b = d.equipos[V][s].dist, t = pa.totales[s].dist;
         const mq = pa.mas_que_rival[s] || (s === "goles" ? pa["1x2"] : null);
         let cmp = `<span class="sub">–</span>`;
         if (mq) { const w = mq[0] >= mq[2] ? L : V, pw = Math.max(mq[0], mq[2]);
           cmp = `<div class="cmp-l">${crest(w, 18)}${esc(w)} <span class="p ${pw >= .55 ? "hi" : ""}">${pct(pw)}</span> <span class="sub">${s === "goles" ? "gana" : "hace más"}</span></div>
             <div class="split" title="${esc(L)} ${pct(mq[0])} · iguales ${pct(mq[1])} · ${esc(V)} ${pct(mq[2])}"><i style="width:${mq[0] * 100}%;background:${tcol(L)[1]}"></i><i class="e" style="width:${mq[1] * 100}%"></i><i style="width:${mq[2] * 100}%;background:${tcol(V)[1]}"></i></div>
             <div class="split-l"><span>${esc(L)} ${pct(mq[0])}</span><span>${s === "goles" ? "empate" : "iguales"} ${pct(mq[1])}</span><span>${esc(V)} ${pct(mq[2])}</span></div>`; }
-        return `<tr><td data-sort="${esc(STAT[s])}"><b>${lbl(s)}</b><span class="lg">Liga: ${f1(d.liga.medias[s])} por equipo</span></td><td class="n cl"><b>${f1(a.media)}</b><br><span class="sub">${a.p10}–${a.p90}</span></td><td class="n cv"><b>${f1(b.media)}</b><br><span class="sub">${b.p10}–${b.p90}</span></td><td class="n ct"><b>${f1(t.media)}</b><br><span class="sub">${t.p10}–${t.p90}</span></td><td class="cmp">${cmp}</td></tr>`; }).join("")}
+        return `<tr><td data-sort="${esc(STAT[s])}"><b>${lbl(s)}</b><span class="lg">Liga: ${f1(d.liga.medias[s])} por equipo${s === "tarjetas" ? ` (${f1(d.liga.medias.amarillas)} amarillas, ${f2(d.liga.medias.rojas)} rojas)` : ""}</span></td><td class="n cl"><b>${f1(a.media)}</b><br><span class="sub">${a.p10}–${a.p90}</span></td><td class="n cv"><b>${f1(b.media)}</b><br><span class="sub">${b.p10}–${b.p90}</span></td><td class="n ct"><b>${f1(t.media)}</b><br><span class="sub">${t.p10}–${t.p90}</span></td><td class="cmp">${cmp}</td></tr>`; }).join("")}
     </table></div>
     <p class="note">"Liga" es lo que hace un equipo promedio en nuestro histórico (últimos partidos de los equipos de la Champions) en un partido, para comparar. "¿Quién hace más?" es la probabilidad de que ese equipo termine con más que el rival en esa estadística.</p>
   </div>
   <div class="card" style="margin-top:14px">
-    <div class="toolbar"><h3>Líneas de equipo</h3><select id="linea-st" aria-label="Estadística">${STATS_EQ.map(s => `<option value="${s}">${STAT[s]}</option>`).join("")}</select></div>
+    <div class="toolbar"><h3>Líneas de equipo</h3><select id="linea-st" aria-label="Estadística">${SEQ(d).map(s => `<option value="${s}">${STAT[s]}</option>`).join("")}</select></div>
+    <div class="tj-row" id="linea-tj"></div>
     <div id="lineas"></div>
   </div>`;
   const sel = el.querySelector("#linea-st");
   const draw = () => {
-    const s = sel.value, t = pa.totales[s];
+    const s0 = sel.value, s = tjEf(s0), t = pa.totales[s];
+    el.querySelector("#linea-tj").innerHTML = s0 === "tarjetas" ? tjSeg(v => { setTarj(v); draw(); }, s) : "";
     const media = q => q === "partido" ? t.dist.media : d.equipos[q][s].dist.media;
     const filas = (q, over) => { const ser = seriesEquipo(d, s, q);
       return `<div class="scroll"><table class="tlin"><tr><th>Línea</th><th title="Probabilidad del modelo">Modelo</th><th>Justa</th><th title="Veces que se superó en los partidos recientes (tócalo)">Últimos</th><th></th></tr>${over.map(([l, p]) => {
-        const gi = reg(() => ({eyebrow: `${L} – ${V} · línea del modelo`, titulo: `${q === "partido" ? "Total del partido" : tname(q)} · más de ${linTxt(l)} ${STAT[s].toLowerCase()}`, linea: l, lado: "over", grupos: ser, modelo: p, media_modelo: media(q)}));
+        const gi = reg(() => ({eyebrow: `${L} – ${V} · línea del modelo`, titulo: `${q === "partido" ? "Total del partido" : tname(q)} · más de ${linTxt(l)} ${STAT[s].toLowerCase()}`, linea: l, lado: "over", grupos: ser, modelo: p, media_modelo: media(q),
+          tj: esTj(s) ? {base: s, build: x => seriesEquipo(d, x, q)} : null}));
         return `<tr><td>Más de ${linTxt(l)}</td><td class="p ${p >= .55 ? "hi" : ""}">${pct(p, 1)}</td><td class="n">${fair(p)}</td><td>${hitBtn(contarHits(ser, l, "over"), gi)}</td><td>${addLinea(d, {tipo: "equipo", jugador: q, equipo: q, stat: s, linea: l, p_over: p})}</td></tr>`; }).join("")}</table></div>`; };
     const team = c => `<div style="border-top:3px solid ${tcol(c)[1]};padding-top:6px"><span class="eyebrow who" style="gap:6px">${crest(c, 18)}${esc(tname(c))}</span>${filas(c, d.equipos[c][s].over)}</div>`;
     el.querySelector("#lineas").innerHTML = `<div class="grid"><div style="border-top:3px solid var(--accent);padding-top:6px"><span class="eyebrow">Total del partido</span>${filas("partido", t.over)}</div>${team(L)}${team(V)}</div>
       <p class="note">"Últimos" cuenta cuántas veces se superó la línea en los partidos recientes (equipo: lo que hizo + lo que concedió el rival; total: partidos de los dos). Tócalo para ver el gráfico. <b>+</b> suma la línea a Mi combinada con la cuota justa; ahí la cambias por la de tu casa.</p>
-      ${factoresTxt(d, s)}`;
+      ${factoresTxt(d, s === "tarjetas" ? "amarillas" : s)}`;
     syncBotones();
   };
   sel.onchange = draw; draw();
@@ -1087,7 +1118,8 @@ function factoresTxt(d, s) {
   const L = d.match.local, V = d.match.visitante;
   const lab = {base: "base (ataque × defensa rival)", localia: "localía", arbitro: "árbitro", derbi: "derbi", estilo: "cruce de estilos", h2h: "H2H", fuerza: "fuerza (Dixon-Coles, ya trae la forma)", tasas: "solo por tasas sería"};
   const one = c => { const f = d.factores[c][s] || {}; return `${esc(c)}: ` + Object.entries(f).sort((x, y) => (x[0] === "tasas") - (y[0] === "tasas")).map(([k, v]) => `${lab[k] || k} ${k === "base" || k === "fuerza" || k === "tasas" ? f2(v) : "×" + f2(v)}`).join(" · "); };
-  return `<p class="note">Cómo se armó el esperado. ${one(L)}. ${one(V)}.</p>`;
+  if (!d.factores[L][s]) return "";
+  return `<p class="note">Cómo se armó el esperado${esTj(s) ? ` (${STAT[s].toLowerCase()})` : ""}. ${one(L)}. ${one(V)}.</p>`;
 }
 
 /* -- Contexto -- */
@@ -1153,7 +1185,7 @@ function estilo(d, c, r) {
 function distribucion(d, el) {
   const L = d.match.local, V = d.match.visitante;
   const heat = c => {
-    const rows = STATS_EQ.filter(s => s !== "rojas").map(s => {
+    const rows = SEQ(d).filter(s => s !== "rojas").map(s => {
       const v = d.tramos_sim[c][s].media, tot = v.reduce((a, b) => a + b, 0) || 1;
       const mx = Math.max(...v);
       // Color según cuánto se aleja del reparto parejo (1/6 = 16,7% por tramo); el tramo pico va recuadrado.
@@ -1168,12 +1200,14 @@ function distribucion(d, el) {
   <div class="card callout">La "distribución" del equipo: igual que en la NBA se mira cuándo entra y sale cada jugador, aquí se mira en qué tramo del partido hace (y recibe) cada cosa. El modelo usa estos perfiles minuto a minuto, junto con el marcador: el que pierde empuja y saca más córners; el que gana se repliega y hace más faltas.</div>
   <div class="grid2" style="margin-top:14px">${heat(L)}${heat(V)}</div>
   <div style="margin-top:22px">
-    <div class="toolbar"><h2>Detalle por tramo</h2><select id="dist-st">${STATS_EQ.map(s => `<option value="${s}">${STAT[s]}</option>`).join("")}</select></div>
+    <div class="toolbar"><h2>Detalle por tramo</h2><select id="dist-st" aria-label="Estadística">${SEQ(d).map(s => `<option value="${s}">${STAT[s]}</option>`).join("")}</select></div>
+    <div class="tj-row" id="dist-tj"></div>
     <div id="dist-d"></div>
   </div>`;
   const sel = el.querySelector("#dist-st");
   const draw = () => {
-    const s = sel.value;
+    const s0 = sel.value, s = tjEf(s0);
+    el.querySelector("#dist-tj").innerHTML = s0 === "tarjetas" ? tjSeg(v => { setTarj(v); draw(); }, s) : "";
     const one = c => {
       const sim = d.tramos_sim[c][s], hf = d.tramos_hist[c].favor[s], hc = d.tramos_hist[c].contra[s];
       const mx = Math.max(...sim.media, ...hf, .001), pk = sim.media.indexOf(Math.max(...sim.media));
@@ -1565,10 +1599,11 @@ const contarHits = (grupos, linea, lado) => { const all = grupos.flatMap(g => g.
 function cfgPick(k) {
   const d = CACHE[k.id]; if (!d) return null;
   let grupos;
-  if (k.tipo === "equipo") grupos = seriesEquipo(d, k.stat, k.jugador);
+  let tj = null;
+  if (k.tipo === "equipo") { grupos = seriesEquipo(d, k.stat, k.jugador); if (esTj(k.stat)) tj = {base: k.stat, build: x => seriesEquipo(d, x, k.jugador)}; }
   else { const [t, j] = buscarJugador(d, k.jugador); grupos = seriesJugador(d, t, j, k.stat); }
   return {eyebrow: `${d.match.local} – ${d.match.visitante} · ${fecha(d.match.fecha)}`, titulo: pickTxt(k), linea: k.linea, lado: k.lado, grupos,
-    modelo: k.p_modelo, casa: k.p_casa, media_modelo: k.media_modelo, cuota: k.cuota};
+    modelo: k.p_modelo, casa: k.p_casa, media_modelo: k.media_modelo, cuota: k.cuota, tj};
 }
 function hitPick(k) {
   if (k.n_hist) return {h: k.aciertos, n: k.n_hist};
@@ -1579,6 +1614,38 @@ const hitBtn = (hn, gi) => { const r = hn.n ? hn.h / hn.n : 0;
   return `<button type="button" class="hitb ${r >= .5 ? "ok" : "no"}" data-graf="${gi}" title="Ver los partidos" aria-label="Se cumplió ${hn.h} de ${hn.n}: ver los partidos">${ICO_BARS}${hn.h}/${hn.n} <span class="r">${pct(r)}</span></button>`; };
 
 function graficoHTML(cfg) {
+  if (cfg.tj) {
+    const m = cfg.tjv || cfg.tj.base;
+    const seg = `<div class="tj-row" style="margin:0 0 12px">${tjSeg(v => { cfg.tjv = v; $("#graf-b").innerHTML = graficoHTML(cfg); }, m)}</div>`;
+    if (m !== cfg.tj.base) return seg + graficoTj(cfg, m);
+    return seg + graficoBase(cfg);
+  }
+  return graficoBase(cfg);
+}
+// Mismos partidos, solo con el tipo de tarjeta elegido (sin línea: la línea es de otra estadística)
+function graficoTj(cfg, m) {
+  const grupos = cfg.tj.build(m), rojas = m === "tarjetas" ? cfg.tj.build("rojas") : null;
+  if (!grupos || !grupos.some(g => g.filas.length)) return `<div class="card callout">No hay detalle partido a partido de ${STAT[m].toLowerCase()}.</div>`;
+  const all = grupos.flatMap(g => g.filas), prom = all.reduce((a, f) => a + f.v, 0) / (all.length || 1), con = all.filter(f => f.v > 0).length;
+  const mx = Math.max(...all.map(f => f.v), 1), ddmm = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+  const nom = STAT[m].toLowerCase(), base = STAT[cfg.tj.base].toLowerCase();
+  const grupo = (g, gi) => {
+    const ro = rojas ? Object.fromEntries((rojas[gi] || {filas: []}).filas.map(f => [f.fecha + f.rival, f.v])) : {};
+    const sum = g.filas.reduce((a, f) => a + f.v, 0);
+    return `<div class="mb-g"><h4>${g.t ? crest(g.t, 18) : ""}<span>${esc(g.titulo)}</span><span class="sub">${f1(sum / (g.filas.length || 1))} por partido</span></h4>
+      <div class="mb" role="img" aria-label="${esc(g.titulo)}: ${f1(sum / (g.filas.length || 1))} ${nom} por partido"><div class="mb-a" style="--n:${g.filas.length}">
+        ${g.filas.map((f, i) => { const r = ro[f.fecha + f.rival] || 0;
+          return `<div class="mb-c tjc ${m}" style="--i:${i + gi * 4}" title="${esc(fecha(f.fecha))} · ${lvTxt(f.local)} ${esc(tname(f.rival))}: ${f.v} ${nom}${rojas && r ? ` (${r} roja${r > 1 ? "s" : ""})` : ""}"><i style="height:${Math.max(f.v / mx * 100, 1.5).toFixed(1)}%">${rojas && r ? `<em style="height:${(r / f.v * 100).toFixed(1)}%"></em>` : ""}<span>${f.v}</span></i></div>`; }).join("")}
+      </div></div>
+      <div class="mb-x" style="--n:${g.filas.length}">${g.filas.map(f => `<span title="${lvTxt(f.local)} ${esc(tname(f.rival))}">${mbCrest(f.rival)}<b>${esc(f.rival)}</b>${lvTag(f.local)}<small>${ddmm(f.fecha)}</small></span>`).join("")}</div></div>`;
+  };
+  return `<div class="mb-top"><div class="mb-cnt tjk ${m}"><b>${f1(prom)}</b><span>${nom} por partido</span></div>
+      <div class="mb-kpi"><span>Partidos con al menos ${m === "tarjetas" ? "una tarjeta" : m === "rojas" ? "una roja" : "una amarilla"}: <b>${con} de ${all.length}</b></span></div></div>
+    ${grupos.filter(g => g.filas.length).map(grupo).join("")}
+    <div class="mb-leg">${m !== "rojas" ? `<span><i style="background:#F5C518"></i>Amarillas</span>` : ""}${m !== "amarillas" ? `<span><i style="background:#DB052B"></i>Rojas</span>` : ""}<span>${lvTag(true)}De local</span><span>${lvTag(false)}De visitante</span><span>De más viejo (izq.) a más reciente (der.)</span></div>
+    <p class="note">La línea ${linTxt(cfg.linea)} es de ${base}: para ver si se cumplió, vuelve a «${tjNom(cfg.tj.base)}».</p>`;
+}
+function graficoBase(cfg) {
   if (!cfg.grupos || !cfg.grupos.length || !cfg.grupos.some(g => g.filas.length))
     return `<div class="card callout">No hay detalle partido a partido para esta línea en los datos de este partido.</div>`;
   const {h, n} = contarHits(cfg.grupos, cfg.linea, cfg.lado);
@@ -1938,8 +2005,10 @@ async function pintarMk() {
     if (!jugs.some(j => j.nombre === MK.quien)) MK.quien = jugs.length ? jugs[0].nombre : null; }
   else { MK.quien = cod; MK.equipo = cod; }
   const stats = MK.tipo === "jugador" ? STATS_J.filter(s => { const j = jugs.find(x => x.nombre === MK.quien); return j && j.stats[s]; })
-    : STATS_EQ.filter(s => (cod === "partido" ? (d.partido.totales || {})[s] : (d.equipos[cod] || {})[s]));
-  if (!stats.includes(MK.stat)) MK.stat = stats[0];
+    : SEQ(d).filter(s => (cod === "partido" ? (d.partido.totales || {})[s] : (d.equipos[cod] || {})[s]));
+  const conTj = stats.includes("tarjetas");
+  if (!stats.includes(MK.stat) && !(conTj && esTj(MK.stat))) MK.stat = stats[0];
+  const mkSel = conTj && esTj(MK.stat) ? "tarjetas" : MK.stat;
   const ov = mkOver(d);
   if (MK.linea == null || isNaN(MK.linea)) MK.linea = ov.length ? ov.reduce((b, o) => Math.abs(o[1] - .5) < Math.abs(b[1] - .5) ? o : b)[0] : null;   // la más pareja
   MK.lado = MK.lado || "over";
@@ -1949,8 +2018,9 @@ async function pintarMk() {
     <label>Partido<select id="mk-p">${ps.map(p => opt(p.id, `${tname(p.local)} – ${tname(p.visitante)} · ${fecha(p.fecha)} ${p.hora_bogota || ""}`, MK.id)).join("")}</select></label>
     <label>Mercado<select id="mk-g">${grupos.map(([v, t]) => opt(v, t, MK.g)).join("")}</select></label>
     ${MK.tipo === "jugador" ? `<label>Jugador<select id="mk-j">${jugs.map(j => opt(j.nombre, `${j.nombre} · ${j.pos} · juega ${pct(j.p_juega)}`, MK.quien)).join("")}</select></label>` : ""}
-    <div class="row2"><label>Estadística<select id="mk-s">${stats.map(s => opt(s, STAT[s], MK.stat)).join("")}</select></label>
+    <div class="row2"><label>Estadística<select id="mk-s">${stats.map(s => opt(s, STAT[s], mkSel)).join("")}</select></label>
       <label>Línea<input id="mk-l" type="text" inputmode="decimal" autocomplete="off" list="mk-ll" value="${MK.linea != null ? linTxt(MK.linea) : ""}" placeholder="ej. ${ov.length ? linTxt(ov[0][0]) : "2,5"}" aria-describedby="mk-lh"><datalist id="mk-ll">${ov.map(o => `<option value="${linTxt(o[0])}"></option>`).join("")}</datalist></label></div>
+    ${mkSel === "tarjetas" ? `<div class="tj-row" style="margin:-2px 0 8px">${tjSeg(v => { MK.stat = v; delete MK.linea; pintarMk(); }, MK.stat)}</div>` : ""}
     <p class="cb-note" id="mk-lh" style="margin-top:-4px">Escribe la línea de tu casa. ${ov.length ? `El modelo publica ${ov.map(o => `<button type="button" class="mk-ch" data-mkln="${o[0]}">${linTxt(o[0])}</button>`).join(" ")}; para otras la probabilidad se estima a partir de esas.` : ""}</p>
     <div class="row2"><span class="seg" role="group" aria-label="Lado"><button type="button" data-mkl="over" aria-pressed="${MK.lado === "over"}">Más de</button><button type="button" data-mkl="under" aria-pressed="${MK.lado === "under"}">Menos de</button></span>
       <label>Cuota de tu casa<input id="mk-q" type="text" inputmode="decimal" placeholder="ej. 1,85" value="${MK.q || ""}"></label></div>
