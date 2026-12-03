@@ -1,6 +1,7 @@
 # Jornada de la Champions en la nube (sin depender del PC de Nicolas):
-#   1. FotMob: histórico nuevo y próxima jornada (alineaciones, bajas, árbitro). Si FotMob bloquea la nube, se sigue
-#      con los datos que ya hay en el repo (los sube el PC cuando está prendido).
+#   1. FotMob: histórico nuevo y próxima jornada (alineaciones, bajas, árbitro). Si FotMob falla (401 desde el
+#      2-dic-2026), los resultados salen de ESPN (espn.py) y la próxima jornada también (espn_proximos.py: calendario y
+#      alineaciones; ESPN no trae bajas ni árbitro).
 #   2. Kambi (Unibet): cuotas de los partidos que no han empezado (si hay extracto de Betano, se respeta).
 #   3. Re-simula solo los partidos que no han empezado y publica (Cloudflare redepliega; la acción de avisos avisa).
 # Deja en futbol/champions/nube/estado.json qué pasos funcionaron en la última corrida.
@@ -40,6 +41,12 @@ jobs:
         id: prox
         continue-on-error: true
         run: python -m futbol.datos.fotmob proximos
+      - name: Próxima jornada desde ESPN (si FotMob falló)
+        # desde el 2-dic-2026 FotMob responde 401 a los scripts: calendario y alineaciones salen de ESPN (sin bajas ni árbitro)
+        id: espn_prox
+        if: steps.prox.outcome == 'failure'
+        continue-on-error: true
+        run: python -m futbol.datos.espn_proximos champions
       - name: FotMob últimos partidos de cada equipo (todas las competiciones)
         id: hist
         continue-on-error: true
@@ -97,7 +104,7 @@ jobs:
             exit 0
           fi
           cat > futbol/champions/nube/estado.json <<JSON
-          {"corrida": "$(date -u +%Y-%m-%dT%H:%MZ)", "fotmob_historico": "${{ steps.hist.outcome }}", "fotmob_proximos": "${{ steps.prox.outcome }}",
+          {"corrida": "$(date -u +%Y-%m-%dT%H:%MZ)", "fotmob_historico": "${{ steps.hist.outcome }}", "fotmob_proximos": "${{ steps.prox.outcome }}", "espn_proximos": "${{ steps.espn_prox.outcome }}",
            "kambi": "${{ steps.kambi.outcome }}", "consenso": "${{ steps.consenso.outcome }}", "props": "${{ steps.props.outcome }}", "simulacion": "${{ steps.sim.outcome }}", "run": "${{ github.run_id }}"}
           JSON
           git add futbol/champions/nube/estado.json
