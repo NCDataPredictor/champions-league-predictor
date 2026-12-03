@@ -396,6 +396,11 @@ def cmd_equipos(n=12):
         except Exception as e:  # noqa: BLE001
             print(f"{mid}: no se pudo normalizar ({e})")
     ps.sort(key=lambda p: p["fecha"])
+    if not ids or not ps:
+        # FotMob no respondió (p. ej. el 401 desde el 2-dic-2026): se deja el histórico y equipos.json de la corrida
+        # anterior en vez de dejarlos vacíos (el 2-dic quedaron en [] y el modelo se quedó sin partidos)
+        print(f"::warning::FotMob sin datos ({len(ids)} equipos, {len(ps)} partidos): no se toca el histórico")
+        return
     os.makedirs(os.path.join(DIR_LIGA, "historico"), exist_ok=True)
     with open(os.path.join(DIR_LIGA, "historico", "fotmob_equipos.json"), "w", encoding="utf-8") as fh:
         json.dump(ps, fh, ensure_ascii=False, separators=(",", ":"))
