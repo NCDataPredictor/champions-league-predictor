@@ -60,6 +60,10 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -m futbol.datos.oddsapi_props
+      - name: Resultados de los partidos terminados (ESPN, respaldo de FotMob)
+        id: espn
+        continue-on-error: true
+        run: python -m futbol.datos.espn champions
       - name: Liquidar picks de los partidos ya jugados
         # el recuento nocturno sale con horas de retraso (GitHub atrasa los cron): así la sección Rendimiento
         # se actualiza en la primera corrida después de cada partido

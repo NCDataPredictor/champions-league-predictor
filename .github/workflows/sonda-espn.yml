@@ -1,0 +1,19 @@
+name: Sonda ESPN (temporal)
+on:
+  push:
+    branches: [claude/project-thread-ekmzyz]
+    paths: [.github/workflows/sonda-espn.yml, futbol/datos/espn.py]
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python -m futbol.datos.espn premier --comparar --dias 12 --hasta 2026-11-30
+      - run: |
+          python -m futbol.datos.espn premier --dias 6
+          python -m futbol.recuento premier
+          git status --short
