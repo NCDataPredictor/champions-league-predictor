@@ -1,6 +1,6 @@
 """Tabla de posiciones de la liga para la web (docs/<web>/data/tabla.json): contexto de cada partido.
 
-    python -m futbol.tabla premier          # FotMob; si falla, se calcula con el histórico de la temporada
+    python -m futbol.tabla premier          # FotMob; si falla, ESPN; si también falla, se calcula con el histórico
     python -m futbol.tabla premier --sin-fotmob
 
 Fuente principal: la tabla oficial de FotMob (/api/data/leagues, la misma respuesta que usa `fotmob proximos`), que
@@ -39,7 +39,7 @@ LIGAS = {
 def _tipo_zona(titulo):
     """Título de la leyenda de FotMob → tipo nuestro (inglés o español)."""
     t = (titulo or "").lower()
-    if "relegation" in t or "descenso" in t or "retroc" in t:
+    if "releg" in t or "descenso" in t or "retroc" in t:
         return "descenso"
     if "conference" in t:
         return "uecl"
@@ -51,6 +51,8 @@ def _tipo_zona(titulo):
         return "playoff"
     if "champions" in t:
         return "ucl"
+    if "eliminat" in t:
+        return "fuera"
     return "otra"
 
 
@@ -98,6 +100,46 @@ def desde_fotmob(cfg):
         tipo = _tipo_zona(z.get("title"))
         zonas.append({"tipo": tipo, "nombre": NOMBRE_ZONA.get(tipo) or z.get("title"), "desde": idx[0], "hasta": idx[-1]})
     return sorted(filas, key=lambda x: x["pos"]), zonas
+
+
+def desde_espn(liga, cfg):
+    """Tabla oficial de ESPN (sin clave; FotMob da 401 a los scripts desde el 2-dic-2026), con las zonas de sus notas."""
+    from futbol.datos import espn
+    slug = espn.LIGAS[liga][0]
+    d = espn._get(f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings")
+    grupos = d.get("children") or []
+    if len(grupos) != 1:
+        raise ValueError(f"ESPN trajo {len(grupos)} tablas")
+    entradas = ((grupos[0].get("standings") or {}).get("entries")) or []
+    if not entradas:
+        raise ValueError("ESPN no trajo tabla")
+    fm = {}
+    try:
+        with open(os.path.join(RAIZ, "docs", cfg["web"], "data", "equipos.json"), encoding="utf-8") as fh:
+            fm = {k: v.get("fm") for k, v in json.load(fh).items()}
+    except (OSError, ValueError):
+        pass
+    filas, notas = [], {}
+    for e in entradas:
+        st = {x["name"]: x.get("value") for x in e.get("stats") or []}
+        c = espn.codigo(e["team"]["displayName"])
+        gf, gc = int(st.get("pointsFor") or 0), int(st.get("pointsAgainst") or 0)
+        pos = int(st.get("rank") or len(filas) + 1)
+        filas.append({"pos": pos, "eq": c, "nombre": e["team"]["displayName"], "fm": fm.get(c),
+                      "pj": int(st.get("gamesPlayed") or 0), "g": int(st.get("wins") or 0),
+                      "e": int(st.get("ties") or 0), "p": int(st.get("losses") or 0),
+                      "gf": gf, "gc": gc, "dg": gf - gc, "pts": int(st.get("points") or 0)})
+        if (e.get("note") or {}).get("description"):
+            notas[pos] = e["note"]["description"]
+    filas.sort(key=lambda x: x["pos"])
+    zonas = []
+    for pos in sorted(notas):           # posiciones seguidas con la misma nota = una zona
+        tipo = _tipo_zona(notas[pos])
+        if zonas and zonas[-1]["tipo"] == tipo and zonas[-1]["hasta"] == pos - 1:
+            zonas[-1]["hasta"] = pos
+        else:
+            zonas.append({"tipo": tipo, "nombre": NOMBRE_ZONA.get(tipo) or notas[pos], "desde": pos, "hasta": pos})
+    return filas, zonas
 
 
 def desde_historico(liga, cfg):
@@ -166,6 +208,12 @@ def main():
             fuente = "FotMob"
         except Exception as e:  # noqa: BLE001 — FotMob cambia sin aviso: se cae al respaldo
             print(f"Tabla de FotMob no disponible: {e}")
+    if not fuente:
+        try:
+            filas, zonas = desde_espn(a.liga, cfg)
+            fuente = "ESPN"
+        except Exception as e:  # noqa: BLE001
+            print(f"Tabla de ESPN no disponible: {e}")
     if not fuente:
         try:
             filas, zonas = desde_historico(a.liga, cfg)
