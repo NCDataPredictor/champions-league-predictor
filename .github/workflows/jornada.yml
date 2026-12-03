@@ -64,6 +64,10 @@ jobs:
         id: espn
         continue-on-error: true
         run: python -m futbol.datos.espn champions
+      - name: Tabla de posiciones (contexto de cada partido)
+        id: tabla
+        continue-on-error: true
+        run: python -m futbol.tabla champions
       - name: Liquidar picks de los partidos ya jugados
         # el recuento nocturno sale con horas de retraso (GitHub atrasa los cron): así la sección Rendimiento
         # se actualiza en la primera corrida después de cada partido
