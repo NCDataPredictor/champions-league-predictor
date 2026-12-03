@@ -102,8 +102,7 @@ def predecir(liga, partido, historico, sims):
         "factores": ctx["factores"],
         "arbitro": ctx["arbitro"], "derbi": ctx["derbi"], "estilos": ctx["estilos"], "cruce": ctx["cruce"],
         "h2h": ctx["h2h"], "forma": ctx["forma"], "liga": ctx["liga"],
-        "alineacion": {t: {"estado": prep[t]["estado_alineacion"],
-                           "xi": [next(x["nombre"] for x in prep[t]["jugadores"] if x["id"] == k) for k in prep[t]["xi"]]} for t in (L, V)},
+        "alineacion": {t: _alineacion(prep[t], partido, db, t) for t in (L, V)},
         "bajas": {t: {"lista": [{k: v for k, v in b.items() if not k.startswith("_") and k != "con_sin"} for b in prep[t]["bajas"]],
                       "efecto_equipo": bajas_det[t], "companeros": cambios_cs[t]} for t in (L, V)},
         "jugadores": {t: mercados.jugadores(sim, i, eqs[t]) for i, t in enumerate((L, V))},
@@ -114,6 +113,31 @@ def predecir(liga, partido, historico, sims):
     res["ult_cols"] = list(ULT_COLS)
     _recientes_jugadores(res, historico, m["fecha"])
     return res
+
+
+def _formacion_reciente(db, t, n=5):
+    """Formación más usada por el equipo en sus últimos n partidos con dibujo de FotMob (empate: la más reciente)."""
+    fs = [p["formaciones"][t] for p in db["partidos"] if t in (p.get("formaciones") or {})][-n:]
+    return max(set(fs), key=lambda v: (fs.count(v), max(i for i, w in enumerate(fs) if w == v))) if fs else None
+
+
+def _alineacion(prep_t, partido, db, t):
+    """XI para la web + su dibujo: formación y sitio de cada titular (xy = [profundidad, ancho], 0-1).
+    Con la alineación oficial, los de FotMob para ese partido; si no, la formación reciente del equipo y el sitio
+    medio de cada jugador en sus últimas titularidades. La web reparte las líneas y pone los puestos."""
+    by = {x["id"]: x for x in prep_t["jugadores"]}
+    xi = [k for k in prep_t["xi"] if k in by]
+    al = (partido.get("alineaciones") or {}).get(t) or {}
+    out = {"estado": prep_t["estado_alineacion"], "xi": [by[k]["nombre"] for k in xi]}
+    if prep_t["estado_alineacion"] == "oficial" and al.get("formacion") and al.get("xy"):
+        out["formacion"] = al["formacion"]
+        out["xy"] = {by[k]["nombre"]: al["xy"][k] for k in xi if k in al["xy"]}
+    else:
+        form = _formacion_reciente(db, t)
+        if form:
+            out["formacion"] = form
+            out["xy"] = {by[k]["nombre"]: (by[k].get("xy_form") or {}).get(form) or by[k]["xy"] for k in xi if by[k].get("xy")}
+    return out
 
 
 # Últimos partidos jugados de cada jugador (para la ficha del jugador y los mini gráficos de sus líneas en la web).

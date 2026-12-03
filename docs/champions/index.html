@@ -1658,6 +1658,34 @@ const LINEA = {POR: 0, DFC: 1, LI: 1, LD: 1, CAR: 1, MCD: 2, MC: 2, MCO: 2, MI: 
 const LADO = {LI: 0, MI: 0, EI: 0, DFC: 1, MC: 1, MCD: 1, MCO: 1, DC: 1, SD: 1, POR: 1, LD: 2, MD: 2, ED: 2};
 const LADO_J = {izq: 0, centro: 1, der: 2};
 // Nombre corto para el campo: apellido (con su partícula: "de Gea", "van Dijk")
+// Dibujo con la formación del partido (oficial) o la reciente (prevista): xy = [profundidad, ancho] de FotMob (0-1).
+// Portero = el más atrasado; el resto, por profundidad y cortado según la formación; cada línea, de izquierda a
+// derecha. Los puestos salen de la línea y del sitio en ella (misma regla que futbol/datos/fotmob.py).
+const XY_G = {por: .1, def: .3, med: .55, del: .85}, XY_L = {izq: .15, centro: .5, der: .85};
+function lineasFormacion(tit, form, xy) {
+  const cnt = String(form || "").split("-").map(Number);
+  if (!cnt.length || cnt.some(n => !(n > 0)) || cnt.reduce((a, b) => a + b, 0) !== tit.length - 1) return null;
+  const p = j => xy[j.nombre] || [XY_G[GRUPO(j.pos)], XY_L[j.lado] ?? .5];
+  const orden = tit.slice().sort((a, b) => (GRUPO(b.pos) === "por") - (GRUPO(a.pos) === "por") || p(a)[0] - p(b)[0]);
+  const lineas = [[orden[0]]];
+  let i = 1;
+  cnt.forEach(n => { lineas.push(orden.slice(i, i + n).sort((a, b) => p(a)[1] - p(b)[1])); i += n; });
+  const pos = new Map([[orden[0], "POR"]]);
+  const anchos = (l, iz, c, de) => l.forEach((j, k) => pos.set(j, l.length > 1 && k === 0 ? iz : l.length > 1 && k === l.length - 1 ? de : c));
+  const campo = lineas.slice(1), def = campo[0], med = campo.slice(1, -1), ata = campo.length > 1 ? campo[campo.length - 1] : [];
+  if (def.length >= 5) anchos(def, "CAR", "DFC", "CAR"); else if (def.length === 4) anchos(def, "LI", "DFC", "LD"); else anchos(def, "DFC", "DFC", "DFC");
+  med.forEach((l, k) => {
+    const n = l.length, ult = k === med.length - 1;
+    if (n >= 4) { const w = def.length === 3 && k === 0; anchos(l, w ? "CAR" : "MI", "MC", w ? "CAR" : "MD"); }
+    else if (med.length === 1) anchos(l, "MC", "MC", "MC");
+    else if (k === 0) { const c = n <= 2 ? "MCD" : "MC"; anchos(l, c, c, c); }
+    else if (ult && n === 3 && ata.length === 1) anchos(l, "EI", "MCO", "ED");
+    else if (ult) anchos(l, "MCO", "MCO", "MCO");
+    else anchos(l, "MC", "MC", "MC");
+  });
+  if (ata.length >= 3) anchos(ata, "EI", "DC", "ED"); else anchos(ata, "DC", "DC", "DC");
+  return {lineas, pos};
+}
 const corto = n => { const w = String(n || "").split(/\s+/); return w.length > 2 && /^[a-zà-ÿ]/.test(w[w.length - 2]) ? w.slice(-2).join(" ") : w[w.length - 1]; };
 function alineaciones(d, el) {
   const L = d.match.local, V = d.match.visitante;
@@ -1666,14 +1694,18 @@ function alineaciones(d, el) {
     const fuera = new Set((d.bajas[c].lista || []).filter(b => !(b.p_juega > 0)).map(b => b.jugador));
     const js = d.jugadores[c];
     const tit = js.filter(j => xi.has(j.nombre)), sup = js.filter(j => !xi.has(j.nombre) && !fuera.has(j.nombre));
-    const lineas = [[], [], [], []];
-    tit.forEach(j => lineas[LINEA[j.pos] ?? 2].push(j));
-    const lado = j => LADO_J[j.lado] ?? LADO[j.pos] ?? 1;
-    lineas.forEach(l => l.sort((a, b) => lado(a) - lado(b) || (LADO[a.pos] ?? 1) - (LADO[b.pos] ?? 1)));
+    const fm = al.formacion ? lineasFormacion(tit, al.formacion, al.xy || {}) : null;
+    let lineas = fm && fm.lineas;
+    if (!lineas) {   // sin formación (datos viejos): por el puesto habitual de cada uno
+      lineas = [[], [], [], []];
+      tit.forEach(j => lineas[LINEA[j.pos] ?? 2].push(j));
+      const lado = j => LADO_J[j.lado] ?? LADO[j.pos] ?? 1;
+      lineas.forEach(l => l.sort((a, b) => lado(a) - lado(b) || (LADO[a.pos] ?? 1) - (LADO[b.pos] ?? 1)));
+    }
     let i = 0;
-    const ficha = (j, px) => `<button type="button" class="pj g-${GRUPO(j.pos)}" style="--i:${i++}" data-jug="${reg({d, t: c, j})}" aria-label="${esc(j.nombre)}, ${esc(GNOM[GRUPO(j.pos)])} (${esc(j.pos)}): ver ficha" title="${esc(j.nombre)} · ${esc(j.pos)} · ${f1(j.min_medio)}' esperados"><span class="pjf">${foto(j.id, j.nombre, c, px)}${j.dorsal != null ? `<span class="dor" style="--tc2:${t[2]};--tf2:${t[1]}">${j.dorsal}</span>` : ""}</span><b>${esc(corto(j.nombre))}</b><small>${esc(j.pos)}</small></button>`;
+    const ficha = (j, px, pos = fm ? fm.pos.get(j) : j.pos) => `<button type="button" class="pj g-${GRUPO(pos)}" style="--i:${i++}" data-jug="${reg({d, t: c, j})}" aria-label="${esc(j.nombre)}, ${esc(GNOM[GRUPO(pos)])} (${esc(pos)}): ver ficha" title="${esc(j.nombre)} · ${esc(pos)} · ${f1(j.min_medio)}' esperados"><span class="pjf">${foto(j.id, j.nombre, c, px)}${j.dorsal != null ? `<span class="dor" style="--tc2:${t[2]};--tf2:${t[1]}">${j.dorsal}</span>` : ""}</span><b>${esc(corto(j.nombre))}</b><small>${esc(pos)}</small></button>`;
     const fila = l => { const n = l.length, px = n >= 6 ? 32 : n === 5 ? 36 : 40; return `<div class="linea" data-n="${n}" style="--n:${Math.max(n, 1)}">${l.map(j => ficha(j, px)).join("")}</div>`; };
-    const sist = lineas.slice(1).map(l => l.length).filter(Boolean).join("-");
+    const sist = fm ? al.formacion : lineas.slice(1).map(l => l.length).filter(Boolean).join("-");
     return `<div class="card" style="border-top:4px solid ${t[1]}">
       <div class="toolbar"><h3 class="who" style="gap:8px">${crest(c, 26)}${esc(tname(c))}</h3>
         <span><span class="tag ${al.estado === "oficial" ? "ok" : ""}">XI ${esc(al.estado)}</span> <span class="tag">${esc(sist)}</span></span></div>
@@ -1688,7 +1720,7 @@ function alineaciones(d, el) {
   el.innerHTML = `${ofi ? "" : `<div class="card callout" style="margin-bottom:14px">Alineación ${[L, V].map(c => `${esc(c)}: ${esc(d.alineacion[c].estado)}`).join(" · ")}. Mientras no sea la oficial, el XI es el más probable según los últimos partidos; se actualiza cuando el club la publica (≈1 h antes).</div>`}
     <div class="toolbar" style="margin-bottom:10px">${posLeyenda()}<span class="sub">Toca un jugador para ver sus últimos partidos y sus líneas</span></div>
     <div class="grid2">${one(L, 0)}${one(V, 1)}</div>
-    <p class="note">Titulares sobre el campo (la posición sale de dónde juega cada uno; el color, de su línea). En suplentes, "Entra" es la probabilidad de que juegue algún minuto y "Min." los minutos que suele jugar cuando entra.</p>`;
+    <p class="note">Titulares sobre el campo con la formación del partido: la oficial y el sitio de cada uno según FotMob cuando sale la alineación; antes, la formación que más usó el equipo en sus últimos 5 partidos y el sitio habitual de cada titular. En suplentes, "Entra" es la probabilidad de que juegue algún minuto y "Min." los minutos que suele jugar cuando entra.</p>`;
 }
 
 /* ---------- posiciones: Portero, Defensas, Mediocampistas, Delanteros ---------- */
