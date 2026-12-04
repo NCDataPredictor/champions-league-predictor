@@ -1134,11 +1134,12 @@ function inicio() {
   const todos = IDX.partidos, jugados = todos.filter(empezo);
   // pedido de Nicolas (25-nov): en el inicio solo lo que falta por jugar; lo jugado va a "Resultados"
   const ps = jugados.length < todos.length ? todos.filter(p => !empezo(p)) : todos;
-  const j = todos.length ? todos[0].jornada : "";
+  // la jornada en curso es la misma que la barra marca como nueva (index.json acumula jornadas viejas)
+  const G = tkGrupos(), j = G.ja ?? "", jugJ = G.act.filter(empezo).length;
   const picks = ps.reduce((a, p) => a + (p.n_picks || 0), 0);
   $("#app").innerHTML = `
   <div data-ncdp-tira></div>
-  <div class="section"><h2>Jornada ${esc(j)}</h2><span class="eyebrow">${ps === todos ? todos.length + " partidos" : `${ps.length} por jugar · ${jugados.length} ya jugados`} · ${esc(IDX.temporada)}</span></div>
+  <div class="section"><h2>Jornada ${esc(j)}</h2><span class="eyebrow">${ps === todos ? todos.length + " partidos" : `${ps.length} por jugar${jugJ ? ` · ${jugJ} ya jugados` : ""}`} · ${esc(IDX.temporada)}</span></div>
   <div class="grid">${ps.map((p, i) => { const L = p.local, V = p.visitante, x = p["1x2"], fav = x[0] >= x[2] ? 0 : 2;
     const meter = (v, hi) => `<div class="meter"><i class="${v >= hi ? "hi" : ""}" style="width:${Math.round(v * 100)}%"></i></div>`;
     const al = p.alineacion[L] === p.alineacion[V] ? p.alineacion[L] : `${p.alineacion[L]} / ${p.alineacion[V]}`;
