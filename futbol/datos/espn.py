@@ -255,15 +255,18 @@ def _resultados(web, ps):
     if not isinstance(r, dict) or not ps:
         return
     try:
-        from futbol.build_site_futbol import STATS_RESULTADO
+        from futbol.build_site_futbol import STATS_RESULTADO, jugadores_resultado
     except Exception:  # noqa: BLE001
         STATS_RESULTADO = ("goles", "corners", "amarillas", "rojas", "remates", "remates_puerta", "faltas", "offsides")
+        jugadores_resultado = lambda p: {}  # noqa: E731
     jug = r.setdefault("partidos", {})
     antes = len(jug)
     for p in ps:
         if p["id"] not in jug:
             jug[p["id"]] = {"local": p["local"], "visitante": p["visitante"],
                             "equipos": {t: {k: v for k, v in e.items() if k in STATS_RESULTADO} for t, e in p["equipos"].items()}}
+            if jugadores_resultado(p):
+                jug[p["id"]]["jugadores"] = jugadores_resultado(p)
     if len(jug) > antes:
         r["actualizado"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
         with open(f, "w", encoding="utf-8") as fh:
