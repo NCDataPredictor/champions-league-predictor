@@ -98,15 +98,35 @@ body::after { content: ""; position: fixed; z-index: -1; right: -70px; bottom: -
 .demo b { font-family: var(--display); letter-spacing: .06em; text-transform: uppercase }
 
 /* barra de partidos */
-.ticker { background: var(--ticker); overflow-x: auto; scrollbar-width: none }
-.ticker::-webkit-scrollbar { display: none }
-.track { display: flex; gap: 10px; width: max-content; padding: 10px 16px }
+/* barra de partidos: la jornada pasada (atenuada, con marcador final) y la jornada nueva (resaltada), como en la NBA.
+   Se mueve sola con JS (scrollLeft), así que también se puede arrastrar, deslizar con el dedo o mover con las flechas;
+   se pausa al pasar el ratón o al tocarla y sigue a los pocos segundos. Quieta con prefers-reduced-motion. */
+.ticker { background: var(--ticker); position: relative; display: flex; align-items: stretch }
+.ticker-scroll { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none }
+.ticker-scroll::-webkit-scrollbar { display: none }
+.ticker-scroll.dragging { cursor: grabbing }
+.track { display: flex; gap: 10px; width: max-content; padding: 10px 16px; align-items: stretch }
+.tk-btn { flex: none; width: 34px; border: 0; background: var(--ticker); color: var(--banner-ink); font: 700 22px/1 var(--display); cursor: pointer; position: relative; z-index: 1 }
+.tk-btn:hover, .tk-btn:focus-visible { background: rgba(255,255,255,.1); outline: none }
+.tk-btn.prev { box-shadow: 8px 0 10px -6px rgba(0,0,0,.5) } .tk-btn.next { box-shadow: -8px 0 10px -6px rgba(0,0,0,.5) }
+.tk-btn[hidden] { display: none }
 .chip { display: grid; grid-template-columns: auto auto; gap: 0 14px; align-items: center; text-decoration: none; color: var(--banner-ink);
   background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-left: 3px solid var(--accent-2); border-radius: 8px; padding: 7px 12px; min-width: 180px }
 .chip:hover, .chip:focus-visible, .chip.active { border-color: var(--banner-ink); outline: none; background: rgba(255,255,255,.12) }
 .chip .t { font: 700 18px/1.15 var(--display); letter-spacing: .03em }
 .chip .s { font: 500 12px/1.3 var(--mono); text-align: right; color: var(--banner-muted) }
 .chip .x { font: 500 11px var(--mono); color: var(--banner-muted); grid-column: 1 / -1 }
+.tk-label { display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font: 600 10px var(--mono); letter-spacing: .1em;
+  text-transform: uppercase; color: var(--banner-muted); padding: 0 2px; border-left: 1px solid rgba(255,255,255,.15); white-space: nowrap }
+.tk-label.now { background: var(--banner-ink); color: var(--ticker); font-weight: 700; border-left: 0; border-radius: 4px; padding: 0 4px }
+.chip.past { opacity: .62; background: rgba(255,255,255,.03); border-left-color: rgba(255,255,255,.3) }
+.chip.past:hover, .chip.past:focus-visible, .chip.past.active { opacity: 1 }
+.chip.now { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.38); border-left-color: var(--banner-ink) }
+.chip.now:hover, .chip.now:focus-visible, .chip.now.active { background: rgba(255,255,255,.2); border-color: var(--banner-ink) }
+.chip .hoy { display: inline-block; background: var(--banner-ink); color: var(--ticker); font: 700 10px/1.5 var(--mono); letter-spacing: .08em; padding: 0 5px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; text-transform: uppercase }
+.chip .fin { font: 700 11px var(--mono); color: var(--banner-ink); letter-spacing: .04em }
+.chip .atr { font: 700 10px var(--mono); color: var(--banner-ink); text-transform: uppercase; letter-spacing: .05em }
+.chip .ok { color: #7fe3b0 } .chip .ko { color: #ffaaa3 }
 
 main { padding-block: 22px 60px }
 .section { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 8px 0 14px }
@@ -814,7 +834,11 @@ table.tpos tbody tr { animation: tp-in .35s ease both; animation-delay: calc(var
   </section>
 </div>
 <button type="button" class="arriba" id="arriba" aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
-<nav class="ticker" aria-label="Partidos de la jornada"><div class="track" id="track"></div></nav>
+<nav class="ticker" id="ticker" aria-label="Partidos de la jornada pasada y de la nueva">
+  <button type="button" class="tk-btn prev" id="tk-prev" aria-label="Partidos anteriores">‹</button>
+  <div class="ticker-scroll" id="tscroll"><div class="track" id="track"></div></div>
+  <button type="button" class="tk-btn next" id="tk-next" aria-label="Partidos siguientes">›</button>
+</nav>
 <main class="gutter" id="main" tabindex="-1"><div class="inner" id="app"><p class="empty">Cargando…</p></div></main>
 <footer class="gutter"><div class="inner" id="foot"></div></footer>
 
@@ -926,6 +950,115 @@ const empezo = p => new Date(`${p.fecha}T${p.hora_bogota || "00:00"}:00-05:00`) 
 async function getJSON(u) { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 async function partido(id) { return CACHE[id] || (CACHE[id] = prepTarj(await getJSON("data/" + encodeURIComponent(id) + ".json"))); }
 
+/* ---------- barra de partidos (misma lógica que la de la NBA) ----------
+   Solo dos grupos: la jornada pasada (atenuada, con el marcador final) y la jornada nueva (resaltada; "Hoy" en los
+   partidos del día). Jornada nueva = la primera con partidos por jugar, sin contar los atrasados (los que caen después
+   de que empezó la jornada siguiente); los atrasados que se juegan durante ella van con ella. */
+const tkIni = p => new Date(p.utc ? p.utc : `${p.fecha}T${p.hora_bogota || "12:00"}:00-05:00`);
+const tkJug = p => !!(RES && RES.partidos && RES.partidos[p.id]) || Date.now() > +tkIni(p) + 2.25 * 3600e3;
+function tkGrupos() {
+  const ps = IDX.partidos || [], by = {};
+  ps.forEach(p => (by[p.jornada] = by[p.jornada] || []).push(p));
+  const js = Object.keys(by).map(Number).sort((a, b) => a - b);
+  if (!js.length) return {ja: null, act: [], jp: null, prev: []};
+  const primero = j => Math.min(...by[j].map(p => +tkIni(p)));
+  const atrasado = p => js.some(j => j > p.jornada && primero(j) <= +tkIni(p));
+  const ja = js.find(j => by[j].some(p => !tkJug(p) && !atrasado(p))) ?? js[js.length - 1];
+  const fin = Math.max(...by[ja].map(p => +tkIni(p))) + 2 * 86400e3;
+  const orden = (a, b) => +tkIni(a) - +tkIni(b);
+  const act = ps.filter(p => p.jornada === ja || (p.jornada < ja && !tkJug(p) && +tkIni(p) <= fin)).sort(orden);
+  const jp = js.filter(j => j < ja && by[j].some(p => !act.includes(p))).pop() ?? null;
+  const prev = jp == null ? [] : by[jp].filter(p => !act.includes(p)).sort(orden);
+  return {ja, act, jp, prev};
+}
+const tkHoy = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Bogota"});
+const tkDia = s => new Date(s + "T12:00:00").toLocaleDateString("es-CO", {weekday: "short", day: "numeric", month: "short"});
+function tkChip(p, when, dup, ja) {   // when: "past" (jornada pasada) o "now" (jornada nueva)
+  const hid = dup ? ' aria-hidden="true" tabindex="-1"' : "", r = RES && RES.partidos && RES.partidos[p.id], g = r && r.equipos;
+  const t = `<span class="t" style="display:flex;align-items:center;gap:6px">${crest(p.local, 20)}${esc(p.local)} – ${esc(p.visitante)}${crest(p.visitante, 20)}</span>`;
+  const head = `<a class="chip ${when}" href="#${esc(p.id)}" data-id="${esc(p.id)}" draggable="false"${hid}>${t}`;
+  if (tkJug(p)) {
+    const gl = g && g[p.local]?.goles, gv = g && g[p.visitante]?.goles, ok = gl != null && gv != null;
+    // ¿acertó el modelo? su resultado más probable (1, X o 2) contra el que se dio
+    const q = p["1x2"] || [], fav = q.indexOf(Math.max(...q)), real = ok ? (gl > gv ? 0 : gl === gv ? 1 : 2) : null;
+    const acierto = ok && q.length === 3 ? ` · ${fav === real ? '<span class="ok">pronóstico ✓</span>' : '<span class="ko">pronóstico ✗</span>'}` : "";
+    return `${head}<span class="s"><span class="fin">${ok ? `${gl}–${gv}` : "–"}</span></span><span class="x">${ok ? "Final" : "Jugado"} · ${esc(tkDia(p.fecha))}${acierto}</span></a>`;
+  }
+  const hoy = p.fecha === tkHoy() ? '<span class="hoy">Hoy</span>' : `${esc(tkDia(p.fecha))} · `;
+  const atr = ja != null && p.jornada < ja ? `<span class="atr">Atrasado · J${esc(p.jornada)}</span> · ` : "";
+  return `${head}<span class="s">${esc(p.hora_bogota || "")}</span><span class="x">${hoy}${atr}${pct(p["1x2"][0])} · ${pct(p["1x2"][1])} · ${pct(p["1x2"][2])}</span></a>`;
+}
+// Se repite 3 veces para poder dar la vuelta sin saltos en ambos sentidos; se mantiene siempre en la copia del medio.
+const TK = {set: 0, loop: false, pauseUntil: 0, hover: false, drag: null, pos: 0, last: 0, listo: false};
+const tkCalm = matchMedia("(prefers-reduced-motion: reduce)");
+function barra() {
+  const G = tkGrupos(), sc = $("#tscroll"), tr = $("#track");
+  const estado = G.act.length && G.act.every(tkJug) ? "jugada" : G.act.some(p => Date.now() >= +tkIni(p)) ? "en juego" : "nueva";
+  const group = (ps, label, dup, when) => ps.length ? `<span class="tk-label ${when}"${dup ? ' aria-hidden="true"' : ""}>${label}</span>${ps.map(p => tkChip(p, when, dup, G.ja)).join("")}` : "";
+  const copy = dup => group(G.prev, `J${esc(G.jp)} · jugada`, dup, "past") + group(G.act, `J${esc(G.ja)} · ${estado}`, dup, "now");
+  tr.innerHTML = `<span style="display:contents">${copy(false)}</span>`;
+  const one = tr.scrollWidth;
+  TK.loop = !tkCalm.matches && one > sc.clientWidth;
+  if (TK.loop) {
+    tr.innerHTML = copy(true) + `<span class="tk-mark"></span>` + copy(false) + `<span class="tk-mark"></span>` + copy(true);
+    const m = tr.querySelectorAll(".tk-mark");
+    TK.set = m[1].offsetLeft - m[0].offsetLeft;
+    sc.scrollLeft = TK.pos = m[0].offsetLeft - tr.offsetLeft;
+  }
+  // arranca en la jornada nueva: en su primer partido por jugar (o en su etiqueta si ya se jugó toda)
+  const base = TK.loop ? tr.querySelectorAll(".tk-mark")[0] : null;
+  const desde = el => !base || (base.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const ir = () => {
+    const lab = [...tr.querySelectorAll(".tk-label.now")].find(desde), yaJugo = G.act.some(tkJug);
+    const obj = (yaJugo && [...tr.querySelectorAll(".chip.now")].find(c => desde(c) && !c.querySelector(".fin"))) || lab;
+    if (obj && (G.prev.length || obj.previousElementSibling)) { sc.scrollLeft = TK.pos = Math.max(0, obj.offsetLeft - tr.offsetLeft - 8); tkPause(4000); }
+  };
+  ir(); if (document.fonts) document.fonts.ready.then(() => { if (!TK.loop) ir(); });
+  $("#tk-prev").hidden = $("#tk-next").hidden = one <= sc.clientWidth;
+  if (!TK.listo) { TK.listo = true; setupTicker(); }
+}
+function tkWrap() {   // vuelve a la copia del medio cuando el usuario no está desplazando
+  const sc = $("#tscroll");
+  if (!TK.loop || TK.drag) return;
+  const lo = TK.set * 0.5, hi = TK.set * 1.5 + 1;
+  if (sc.scrollLeft < lo) sc.scrollLeft += TK.set; else if (sc.scrollLeft > hi) sc.scrollLeft -= TK.set;
+  TK.pos = sc.scrollLeft;
+}
+const tkPause = (ms = 5000) => { TK.pauseUntil = performance.now() + ms; };
+function tkFrame(t) {
+  const sc = $("#tscroll"), dt = Math.min(64, t - (TK.last || t)); TK.last = t;
+  if (TK.loop && !TK.hover && !TK.drag && t > TK.pauseUntil && !document.hidden) {
+    if (Math.abs(sc.scrollLeft - TK.pos) > 2) TK.pos = sc.scrollLeft;   // el usuario la movió
+    TK.pos += dt * 0.04;   // 40 px por segundo
+    sc.scrollLeft = TK.pos;
+    if (sc.scrollLeft > TK.set * 1.5) { sc.scrollLeft -= TK.set; TK.pos -= TK.set; }
+  }
+  requestAnimationFrame(tkFrame);
+}
+function setupTicker() {
+  const sc = $("#tscroll");
+  sc.addEventListener("mouseenter", () => TK.hover = true);
+  sc.addEventListener("mouseleave", () => { TK.hover = false; tkPause(1500); });
+  ["touchstart", "touchmove", "touchend", "wheel", "focusin"].forEach(e => sc.addEventListener(e, () => tkPause(), {passive: true}));
+  let idle;
+  sc.addEventListener("scroll", () => { clearTimeout(idle); idle = setTimeout(tkWrap, 180); }, {passive: true});
+  // arrastrar con el ratón; si hubo arrastre no se abre el partido al soltar
+  sc.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) TK.drag = {x: e.clientX, s: sc.scrollLeft, moved: false, id: e.pointerId}; });
+  sc.addEventListener("pointermove", e => {
+    const d = TK.drag; if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) > 5) { d.moved = true; sc.classList.add("dragging"); sc.setPointerCapture(d.id); }
+    if (d.moved) sc.scrollLeft = d.s - dx;
+  });
+  const end = () => { const d = TK.drag; if (!d) return; TK.drag = null; sc.classList.remove("dragging"); TK.pos = sc.scrollLeft; tkPause(3000); tkWrap();
+    if (d.moved) sc.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); }, {capture: true, once: true}); };
+  sc.addEventListener("pointerup", end); sc.addEventListener("pointercancel", end);
+  const step = dir => { tkPause(6000); sc.scrollBy({left: dir * sc.clientWidth * 0.7, behavior: tkCalm.matches ? "auto" : "smooth"}); };
+  $("#tk-prev").addEventListener("click", () => step(-1));
+  $("#tk-next").addEventListener("click", () => step(1));
+  requestAnimationFrame(tkFrame);
+}
+
 async function init() {
   try { Object.entries(await getJSON("data/equipos.json")).forEach(([c, x]) => { FM[c] = x.fm; }); } catch (e) {}
   try { RC = await getJSON("data/recuento.json"); (RC.picks || []).forEach(k => { RCK[rcKey(k)] = k; }); } catch (e) { RC = null; }
@@ -933,7 +1066,8 @@ async function init() {
   catch (e) { $("#app").innerHTML = `<p class="empty">Todavía no hay jornada publicada.</p>`; return; }
   $("#demo").hidden = !IDX.ejemplo;
   $("#foot").innerHTML = `Modelo ${esc(IDX.version)} · ${esc(IDX.temporada)} · actualizado ${esc((IDX.actualizado || "").replace("T", " "))} UTC · horas en Bogotá (UTC−5). Probabilidades del modelo antes de mezclarlas con la casa; cuota justa = 1 / probabilidad.`;
-  $("#track").innerHTML = IDX.partidos.map(p => `<a class="chip" href="#${esc(p.id)}" data-id="${esc(p.id)}"><span class="t" style="display:flex;align-items:center;gap:6px">${crest(p.local, 20)}${esc(p.local)} – ${esc(p.visitante)}${crest(p.visitante, 20)}</span><span class="s">${esc(p.hora_bogota || "")}</span><span class="x">${pct(p["1x2"][0])} · ${pct(p["1x2"][1])} · ${pct(p["1x2"][2])}</span></a>`).join("");
+  await resultados();
+  barra();
   rendPublicar();
   route();
 }
@@ -1000,11 +1134,12 @@ function inicio() {
   const todos = IDX.partidos, jugados = todos.filter(empezo);
   // pedido de Nicolas (25-nov): en el inicio solo lo que falta por jugar; lo jugado va a "Resultados"
   const ps = jugados.length < todos.length ? todos.filter(p => !empezo(p)) : todos;
-  const j = todos.length ? todos[0].jornada : "";
+  // la jornada en curso es la misma que la barra marca como nueva (index.json acumula jornadas viejas)
+  const G = tkGrupos(), j = G.ja ?? "", jugJ = G.act.filter(empezo).length;
   const picks = ps.reduce((a, p) => a + (p.n_picks || 0), 0);
   $("#app").innerHTML = `
   <div data-ncdp-tira></div>
-  <div class="section"><h2>Jornada ${esc(j)}</h2><span class="eyebrow">${ps === todos ? todos.length + " partidos" : `${ps.length} por jugar · ${jugados.length} ya jugados`} · ${esc(IDX.temporada)}</span></div>
+  <div class="section"><h2>Jornada ${esc(j)}</h2><span class="eyebrow">${ps === todos ? todos.length + " partidos" : `${ps.length} por jugar${jugJ ? ` · ${jugJ} ya jugados` : ""}`} · ${esc(IDX.temporada)}</span></div>
   <div class="grid">${ps.map((p, i) => { const L = p.local, V = p.visitante, x = p["1x2"], fav = x[0] >= x[2] ? 0 : 2;
     const meter = (v, hi) => `<div class="meter"><i class="${v >= hi ? "hi" : ""}" style="width:${Math.round(v * 100)}%"></i></div>`;
     const al = p.alineacion[L] === p.alineacion[V] ? p.alineacion[L] : `${p.alineacion[L]} / ${p.alineacion[V]}`;
