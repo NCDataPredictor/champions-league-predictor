@@ -1747,6 +1747,16 @@ function liquidar(k, R) {
     const s = gl > gv ? "1" : gl === gv ? "X" : "2";
     const gana = k.stat === "1x2" ? k.lado === s : k.stat === "doble" ? k.lado.includes(s) : k.stat === "marcador" ? k.lado === `${gl}-${gv}` : (gl > 0 && gv > 0) === (k.lado === "si");
     return {estado: gana ? "ganado" : "perdido", real: `${gl}-${gv}`, u: gana ? k.cuota - 1 : -1}; }
+  if (k.tipo === "jugador") {   // 4-dic: stats reales de cada jugador (resultados.json → jugadores, de FotMob o ESPN)
+    const J = (r.jugadores || {})[k.equipo];
+    if (!J) return {estado: "sin datos"};
+    const s = J[k.jugador];
+    if (!s) return {estado: "no jugó", u: 0};   // como en las casas: si no juega, la apuesta se anula
+    const real = s[k.stat];
+    if (real == null) return {estado: "sin datos"};
+    const gana = k.lado === "over" ? real > k.linea : real < k.linea;
+    return {estado: gana ? "ganado" : "perdido", real, u: gana ? k.cuota - 1 : -1};
+  }
   if (k.tipo !== "equipo") return {estado: "sin datos"};
   const v = t => { const e = r.equipos[t] || {}; return k.stat === "tarjetas" ? (e.amarillas || 0) + (e.rojas || 0) : e[k.stat]; };
   const real = k.jugador === "partido" ? v(r.local) + v(r.visitante) : v(k.jugador);
@@ -1757,7 +1767,9 @@ function liquidar(k, R) {
 function liquidarCombi(c, R) {
   const ls = c.legs.map(k => liquidar(k, R));
   if (ls.some(x => x.estado === "perdido")) return {estado: "perdida", u: -1, ls};
-  if (ls.every(x => x.estado === "ganado")) return {estado: "ganada", u: c.cuota - 1, ls};
+  const vivas = c.legs.filter((k, i) => ls[i].estado !== "no jugó");   // la pata de quien no jugó se anula (cuota 1)
+  if (!vivas.length) return {estado: "anulada", u: 0, ls};
+  if (ls.every(x => x.estado === "ganado" || x.estado === "no jugó")) return {estado: "ganada", u: (vivas.length < c.legs.length ? cuotaComb(vivas) : c.cuota) - 1, ls};
   return {estado: ls.some(x => x.estado === "sin datos") ? "sin datos" : "pendiente", ls};
 }
 // Rendimiento de tus picks para la cuenta y la portada (/cuenta.js): cada pick y combinada liquidados, 1 unidad cada uno.
@@ -1784,7 +1796,7 @@ async function misPicks() {
     <div class="section"><h2>Mis picks</h2><span class="eyebrow">${window.NCDP && NCDP.usuario ? "guardados en tu cuenta" : "guardados en este navegador"} · ${v.length} picks${CB.length ? ` · ${CB.length} combinadas` : ""}</span></div>
     ${v.length || CB.length ? "" : `<div class="card callout">Todavía no guardaste picks. En "Picks de la jornada" o en la pestaña Picks de cada partido toca <span class="take demo"><span class="bx"></span>Lo tomo</span> para guardarlo aquí, o <span class="cmb demo"><span class="pl">+</span>Combinada</span> para armar una combinada (botón <b>Mi combinada</b> abajo) y guardarla.</div>`}
     ${v.length || CB.length ? `<div class="tiles reveal" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi("Rendimiento total", tot)}${kpi("Picks de equipo", eq)}${kpi("Picks de jugador", ju)}${CB.length ? kpi("Combinadas", cbh) : ""}</div>
-    <p class="note">Apuesta de 1 unidad por pick o combinada. Se liquidan solos con el resultado real cuando el partido entra al histórico (por ahora las líneas de equipo y los de resultado; las de jugador quedan "sin datos").</p>` : ""}
+    <p class="note">Apuesta de 1 unidad por pick o combinada. Se liquidan solos con el resultado real cuando el partido entra al histórico (equipo, resultado y jugador; si un jugador no jugó, su pick se anula y en una combinada esa pata cuenta con cuota 1).</p>` : ""}
     ${v.length ? `<div class="card scroll reveal" style="margin-top:14px;padding:6px 10px"><table class="tfija">
       <tr><th>Pick</th><th>Partido</th><th>Cuota</th><th>Prob.</th><th>Estado</th><th>Real</th><th>Unid.</th><th></th></tr>
       ${L.map(k => `<tr><td style="text-align:left;white-space:normal;min-width:180px" data-sort="${esc(pickTxt(k))}">${ic(k.stat)}${esc(pickTxt(k))}${k.error_cuota ? ' <span class="tag hot">error</span>' : ""}${k.estado === "pendiente" ? `<div class="pk-act">${btnCmb(reg(k))}</div>` : ""}</td><td>${IDX.partidos.some(p => p.id === k.id) ? `<a href="#${esc(k.id)}">${esc(k.game)}</a>` : esc(k.game)}</td>

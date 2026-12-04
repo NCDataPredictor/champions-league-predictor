@@ -448,13 +448,15 @@ def main():
            "ejemplo": any(x.get("ejemplo") for x in lista), "partidos": lista, "sonador": sonadores}
     with open(idx_path, "w", encoding="utf-8") as fh:
         json.dump(idx, fh, ensure_ascii=False, indent=1)
-    # Resultados reales de los partidos ya jugados (para liquidar "Mis picks" en la web): stats por equipo.
+    # Resultados reales de los partidos ya jugados (para liquidar "Mis picks" en la web): stats por equipo y por jugador.
     jugados = {}
     for x in hist:
         if x.get("temporada") != cfg["temporada"] or not x.get("equipos"):
             continue
         jugados[x["id"]] = {"local": x["local"], "visitante": x["visitante"],
                             "equipos": {t: {k: v for k, v in e.items() if k in STATS_RESULTADO} for t, e in x["equipos"].items()}}
+        if jugadores_resultado(x):
+            jugados[x["id"]]["jugadores"] = jugadores_resultado(x)
     with open(os.path.join(outdir, "resultados.json"), "w", encoding="utf-8") as fh:
         json.dump({"actualizado": idx["actualizado"], "partidos": jugados}, fh, ensure_ascii=False, separators=(",", ":"))
 
@@ -476,6 +478,20 @@ def _consenso(liga, pid):
 
 
 STATS_RESULTADO = ("goles", "corners", "amarillas", "rojas", "faltas", "remates", "remates_puerta", "offsides")
+# Por jugador (4-dic-2026): lo que la web necesita para liquidar los picks de jugador de "Mis picks".
+STATS_JUG_RESULTADO = ("remates", "remates_puerta", "faltas_recibidas", "faltas_cometidas", "pases", "atajadas", "goles")
+
+
+def jugadores_resultado(x):
+    """{equipo: {nombre: {stat: valor}}} de los que jugaron ese partido (histórico de FotMob o de ESPN). Un jugador que
+    no aparece no jugó; una estadística que falta no la trajo la fuente (p. ej. atajadas en FotMob) y queda sin datos."""
+    out = {}
+    for t, js in (x.get("jugadores") or {}).items():
+        d = {j["nombre"]: {k: j[k] for k in STATS_JUG_RESULTADO if j.get(k) is not None}
+             for j in js if j.get("jugo") and j.get("nombre")}
+        if d:
+            out[t] = d
+    return out
 
 
 if __name__ == "__main__":
