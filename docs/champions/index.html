@@ -875,6 +875,7 @@ const ICO = {
   bajas: SV('<path d="M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8"/>'),
   tarjetas: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="10" height="14" rx="2" transform="rotate(-10 9 12)" fill="#F5C518" stroke="#B58F00" stroke-width="1"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)" fill="#DB052B" stroke="#8E0019" stroke-width="1"/></svg>`,
 };
+ICO["1x2"] = ICO.doble = ICO.marcador = ICO.btts = ICO.goles;
 const ic = k => ICO[k] || "";
 const lbl = s => `${ic(s)}${STAT[s]}`;
 const STATS_EQ_OLD = ["goles", "remates", "remates_puerta", "corners", "faltas", "amarillas", "rojas", "offsides", "pases"];
@@ -1243,6 +1244,7 @@ function resumen(d, el) {
       <h3>Resultado</h3>
       ${bar3(pa["1x2"], L, V)}
       <div class="kv"><div><span>1X</span><b>${pct(pa.doble_oportunidad["1X"])}</b></div><div><span>12</span><b>${pct(pa.doble_oportunidad["12"])}</b></div><div><span>X2</span><b>${pct(pa.doble_oportunidad["X2"])}</b></div><div><span>Ambos marcan</span><b>${pct(pa.ambos_marcan)}</b></div></div>
+      ${porJugar().some(p => p.id === d.id) ? `<div><button type="button" class="btn ghost" data-mkres="${esc(d.id)}" title="Abre Crear pick con el resultado de este partido">+ Crear pick con el resultado</button></div>` : ""}
       <div><span class="eyebrow">Al descanso</span>${bar3(pa.descanso_1x2, L, V)}</div>
       <div><span class="eyebrow">Marcadores más probables</span><div class="score" style="margin-top:6px">${pa.marcadores.map(([s, p]) => `<div><b>${s}</b><span>${pct(p, 1)}</span><span style="display:block">${fair(p)}</span></div>`).join("")}</div></div>
       <p class="note">Primer gol: ${esc(L)} ${pct(pa.primer_gol[L])} · ${esc(V)} ${pct(pa.primer_gol[V])} · sin goles ${pct(pa.primer_gol.ninguno)}${pa.minuto_primer_gol ? ` · minuto mediano ${pa.minuto_primer_gol.p50}'` : ""}. Portería a cero: ${esc(L)} ${pct(pa.porteria_cero[L])}, ${esc(V)} ${pct(pa.porteria_cero[V])}.</p>
@@ -1584,7 +1586,14 @@ const mine = {
 function actualizarMine() { const n = mine.get().length, b = $("#mine-n"); if (b) { b.hidden = !n; b.textContent = n; } }
 const pickKey = k => [k.id, k.tipo, k.jugador, k.stat, k.lado, k.linea].join("|");
 const quienTxt = k => k.tipo === "equipo" ? (k.jugador === "partido" ? "Total del partido" : tname(k.jugador)) : k.jugador;
-const pickTxt = k => `${quienTxt(k)} · ${k.lado === "over" ? "Más de" : "Menos de"} ${String(k.linea).replace(".", ",")} ${STAT[k.stat].toLowerCase()}`;
+// Picks de resultado (4-dic, pedido de Nicolas): 1X2, doble oportunidad, marcador exacto y ambos marcan, con las
+// probabilidades del Resumen. tipo "resultado", stat = mercado, lado = opción ("1", "X2", "2-1", "si"…), sin línea.
+const RES_MK = {"1x2": "Resultado", doble: "Doble oportunidad", marcador: "Marcador exacto", btts: "Ambos marcan"};
+const resLado = k => { const [L, V] = String(k.game || "").split("–"), n = t => t ? tname(t) : "";
+  return k.stat === "1x2" ? (k.lado === "X" ? "Empate" : "Gana " + n(k.lado === "1" ? L : V))
+    : k.stat === "doble" ? (k.lado === "1X" ? `${n(L)} o empate` : k.lado === "X2" ? `${n(V)} o empate` : `${n(L)} o ${n(V)} (sin empate)`)
+    : k.stat === "marcador" ? `${n(L)} ${k.lado} ${n(V)}` : k.lado === "si" ? "Sí" : "No"; };
+const pickTxt = k => k.tipo === "resultado" ? `${RES_MK[k.stat] || k.stat} · ${resLado(k)}` : `${quienTxt(k)} · ${k.lado === "over" ? "Más de" : "Menos de"} ${String(k.linea).replace(".", ",")} ${STAT[k.stat].toLowerCase()}`;
 const quienBadge = k => k.tipo === "equipo" && k.jugador !== "partido" ? crest(k.jugador, 18) : k.tipo === "equipo" ? ic("over") : "";
 
 const resTag = r => !r ? "" : `<span class="tag ${r.estado === "ganado" ? "ok" : r.estado === "perdido" ? "hot" : ""}" style="margin-left:4px">${r.estado === "ganado" ? "✓ ganado" : r.estado === "perdido" ? "✗ perdido" : "nulo"}${r.real != null ? ` · real ${r.real}` : ""}</span>`;
@@ -1733,6 +1742,11 @@ async function resultados() { if (RES) return RES; try { RES = await getJSON("da
 function liquidar(k, R) {
   const r = R.partidos[k.id];
   if (!r) return {estado: "pendiente"};
+  if (k.tipo === "resultado") { const gl = (r.equipos[r.local] || {}).goles, gv = (r.equipos[r.visitante] || {}).goles;
+    if (gl == null || gv == null) return {estado: "sin datos"};
+    const s = gl > gv ? "1" : gl === gv ? "X" : "2";
+    const gana = k.stat === "1x2" ? k.lado === s : k.stat === "doble" ? k.lado.includes(s) : k.stat === "marcador" ? k.lado === `${gl}-${gv}` : (gl > 0 && gv > 0) === (k.lado === "si");
+    return {estado: gana ? "ganado" : "perdido", real: `${gl}-${gv}`, u: gana ? k.cuota - 1 : -1}; }
   if (k.tipo !== "equipo") return {estado: "sin datos"};
   const v = t => { const e = r.equipos[t] || {}; return k.stat === "tarjetas" ? (e.amarillas || 0) + (e.rojas || 0) : e[k.stat]; };
   const real = k.jugador === "partido" ? v(r.local) + v(r.visitante) : v(k.jugador);
@@ -1762,7 +1776,7 @@ async function misPicks() {
   const hechos = L.filter(k => k.estado === "ganado" || k.estado === "perdido");
   const resumenDe = xs => { const g = xs.filter(k => k.estado === "ganado" || k.estado === "ganada").length, u = xs.reduce((a, k) => a + (k.u || 0), 0);
     return {n: xs.length, g, pct: xs.length ? g / xs.length : null, u, roi: xs.length ? u / xs.length : null}; };
-  const tot = resumenDe(hechos), eq = resumenDe(hechos.filter(k => k.tipo === "equipo")), ju = resumenDe(hechos.filter(k => k.tipo !== "equipo"));
+  const tot = resumenDe(hechos), eq = resumenDe(hechos.filter(k => k.tipo !== "jugador")), ju = resumenDe(hechos.filter(k => k.tipo === "jugador"));
   const cbh = resumenDe(CB.filter(c => c.estado === "ganada" || c.estado === "perdida"));
   const kpi = (t, r) => `<div class="tile"><span>${t}</span><b>${r.n ? pct(r.pct) : "–"}</b><span class="sub">${r.g}/${r.n} · ${r.u >= 0 ? "+" : ""}${r.u.toFixed(2)} u${r.n ? ` · ROI ${(r.roi * 100).toFixed(1)}%` : ""}</span></div>`;
   const tagE = e => `<span class="tag ${e === "ganado" || e === "ganada" ? "ok" : e === "perdido" || e === "perdida" ? "hot" : ""}">${e}</span>`;
@@ -1770,7 +1784,7 @@ async function misPicks() {
     <div class="section"><h2>Mis picks</h2><span class="eyebrow">${window.NCDP && NCDP.usuario ? "guardados en tu cuenta" : "guardados en este navegador"} · ${v.length} picks${CB.length ? ` · ${CB.length} combinadas` : ""}</span></div>
     ${v.length || CB.length ? "" : `<div class="card callout">Todavía no guardaste picks. En "Picks de la jornada" o en la pestaña Picks de cada partido toca <span class="take demo"><span class="bx"></span>Lo tomo</span> para guardarlo aquí, o <span class="cmb demo"><span class="pl">+</span>Combinada</span> para armar una combinada (botón <b>Mi combinada</b> abajo) y guardarla.</div>`}
     ${v.length || CB.length ? `<div class="tiles reveal" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi("Rendimiento total", tot)}${kpi("Picks de equipo", eq)}${kpi("Picks de jugador", ju)}${CB.length ? kpi("Combinadas", cbh) : ""}</div>
-    <p class="note">Apuesta de 1 unidad por pick o combinada. Se liquidan solos con el resultado real cuando el partido entra al histórico (por ahora solo las líneas de equipo; las de jugador quedan "sin datos").</p>` : ""}
+    <p class="note">Apuesta de 1 unidad por pick o combinada. Se liquidan solos con el resultado real cuando el partido entra al histórico (por ahora las líneas de equipo y los de resultado; las de jugador quedan "sin datos").</p>` : ""}
     ${v.length ? `<div class="card scroll reveal" style="margin-top:14px;padding:6px 10px"><table class="tfija">
       <tr><th>Pick</th><th>Partido</th><th>Cuota</th><th>Prob.</th><th>Estado</th><th>Real</th><th>Unid.</th><th></th></tr>
       ${L.map(k => `<tr><td style="text-align:left;white-space:normal;min-width:180px" data-sort="${esc(pickTxt(k))}">${ic(k.stat)}${esc(pickTxt(k))}${k.error_cuota ? ' <span class="tag hot">error</span>' : ""}${k.estado === "pendiente" ? `<div class="pk-act">${btnCmb(reg(k))}</div>` : ""}</td><td>${IDX.partidos.some(p => p.id === k.id) ? `<a href="#${esc(k.id)}">${esc(k.game)}</a>` : esc(k.game)}</td>
@@ -2073,6 +2087,7 @@ const combi = jstore(COMBI_K), combis = jstore(COMBIS_K);
 const legKey = o => o.key || pickKey(o);
 const legDe = k => { const o = {key: legKey(k), id: k.id, game: k.game || k.id.slice(11), fecha: k.fecha || k.id.slice(0, 10), tipo: k.tipo, jugador: k.jugador, equipo: k.equipo,
   stat: k.stat, lado: k.lado, linea: k.linea, cuota: +k.cuota, p: k.p, error_cuota: !!k.error_cuota};
+  if (k.creado) o.creado = true;
   if (k.sin_cuota) { o.sin_cuota = true; o.p_over = k.p_over; } return o; };
 // "+" en una línea del modelo (sin cuota de la casa): entra con la cuota justa y lado "más de"; en el panel se cambia.
 function addLinea(d, x) {
@@ -2145,7 +2160,7 @@ function pintarCombi() {
   if ($("#combo-panel").hidden) return;
   if (MK_OPEN) { pintarMk(); return; }
   $("#cb-body").innerHTML = n ? `<ul class="cb-legs">${v.map(k => `<li>
-      <div class="cb-l"><span class="lg">${ic(k.stat)}${esc(pickTxt(k))}</span><span class="sub">${esc(k.game)} · ${esc(fecha(k.fecha))}${k.sin_cuota ? " · línea del modelo: cuota justa, pon la de tu casa" : k.error_cuota ? " · error de cuota" : " · pick del modelo"}</span>
+      <div class="cb-l"><span class="lg">${ic(k.stat)}${esc(pickTxt(k))}</span><span class="sub">${esc(k.game)} · ${esc(fecha(k.fecha))}${k.sin_cuota ? " · línea del modelo: cuota justa, pon la de tu casa" : k.error_cuota ? " · error de cuota" : k.creado ? " · creado por ti" : " · pick del modelo"}</span>
         ${k.sin_cuota ? `<span class="seg sm" style="margin-top:4px"><button type="button" data-lado="over" data-k="${esc(k.key)}" aria-pressed="${k.lado === "over"}">Más de</button><button type="button" data-lado="under" data-k="${esc(k.key)}" aria-pressed="${k.lado === "under"}">Menos de</button></span>` : ""}</div>
       <div class="cb-r"><label>cuota <input type="text" inputmode="decimal" class="cb-q" data-k="${esc(k.key)}" value="${(+k.cuota).toFixed(2)}" aria-label="Cuota de tu casa"></label><span>prob. <b>${pct(k.p)}</b></span></div>
       <button type="button" class="cb-x" data-cbx="${esc(k.key)}" aria-label="Quitar de la combinada">✕</button></li>`).join("")}</ul>`
@@ -2300,9 +2315,10 @@ async function pintarMk() {
   if (!ps.some(p => p.id === MK.id)) MK = {id: ps[0].id};
   const d = await partido(MK.id); if (!MK_OPEN) return;
   const L = d.match.local, V = d.match.visitante;
-  const grupos = [["eq:" + L, tname(L)], ["eq:" + V, tname(V)], ["eq:partido", "Total del partido"], ["ju:" + L, "Jugador de " + tname(L)], ["ju:" + V, "Jugador de " + tname(V)]];
+  const grupos = [["eq:" + L, tname(L)], ["eq:" + V, tname(V)], ["eq:partido", "Total del partido"], ["res:partido", "Resultado del partido"], ["ju:" + L, "Jugador de " + tname(L)], ["ju:" + V, "Jugador de " + tname(V)]];
   if (!MK.g) MK.g = "eq:" + L;
   const [tg, cod] = MK.g.split(":");
+  if (tg === "res") return mkRes(d, ps, grupos, body);
   MK.tipo = tg === "eq" ? "equipo" : "jugador";
   let jugs = [];
   if (MK.tipo === "jugador") { MK.equipo = cod; jugs = (d.jugadores[cod] || []).filter(j => STATS_J.some(s => j.stats[s])).sort((a, b) => b.p_juega - a.p_juega);
@@ -2355,10 +2371,51 @@ async function pintarMk() {
   }
   calc();
 }
+function mkRes(d, ps, grupos, body) {   // Crear pick › Resultado del partido
+  const L = d.match.local, V = d.match.visitante, pa = d.partido;
+  MK.tipo = "resultado";
+  const ops = {"1x2": (pa["1x2"] || []).length === 3 ? [["1", pa["1x2"][0]], ["X", pa["1x2"][1]], ["2", pa["1x2"][2]]] : [],
+    doble: pa.doble_oportunidad ? ["1X", "X2", "12"].map(s => [s, pa.doble_oportunidad[s]]) : [],
+    marcador: (pa.marcadores || []).map(([s, p]) => [s, p]),
+    btts: pa.ambos_marcan != null ? [["si", pa.ambos_marcan], ["no", 1 - pa.ambos_marcan]] : []};
+  const mks = Object.keys(RES_MK).filter(s => ops[s].length);
+  if (!mks.length) { body.innerHTML = `<p class="cb-note" style="padding:12px 0">El modelo no tiene probabilidades de resultado para este partido.</p>`; return; }
+  if (!mks.includes(MK.stat)) MK.stat = mks[0];
+  const lista = ops[MK.stat];
+  if (!lista.some(o => o[0] === MK.lado)) MK.lado = lista[0][0];
+  const base = {id: d.id, game: L + "–" + V, fecha: d.match.fecha, tipo: "resultado", jugador: "partido", stat: MK.stat};
+  const opt = (v, t, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(t)}</option>`;
+  body.innerHTML = `<div class="mk">
+    <p class="cb-note">Elige el partido y el resultado que quieres jugar: son las mismas probabilidades del Resumen. Pon la cuota de tu casa para ver el EV y súmalo a tu combinada o a Mis picks.</p>
+    <label>Partido<select id="mk-p">${ps.map(p => opt(p.id, `${tname(p.local)} – ${tname(p.visitante)} · ${fecha(p.fecha)} ${p.hora_bogota || ""}`, MK.id)).join("")}</select></label>
+    <label>Mercado<select id="mk-g">${grupos.map(([v, t]) => opt(v, t, MK.g)).join("")}</select></label>
+    <div class="row2"><label>Apuesta<select id="mk-s">${mks.map(s => opt(s, RES_MK[s], MK.stat)).join("")}</select></label>
+      <label>${MK.stat === "marcador" ? "Marcador" : "Resultado"}<select id="mk-o">${lista.map(([s, p]) => opt(s, `${MK.stat === "marcador" ? s : resLado({...base, lado: s})} · ${pct(p, MK.stat === "marcador" ? 1 : 0)}`, MK.lado)).join("")}</select></label></div>
+    ${MK.stat === "marcador" ? '<p class="cb-note" style="margin-top:-4px">Solo los marcadores más probables del modelo (los mismos del Resumen).</p>' : ""}
+    <label>Cuota de tu casa<input id="mk-q" type="text" inputmode="decimal" placeholder="ej. 1,85" value="${esc(MK.q || "")}"></label>
+    <div class="res" id="mk-r"></div>
+    <div class="cb-act" id="mk-a"></div></div>`;
+  $("#mk-p").onchange = e => { MK = {id: e.target.value, g: "res:partido", stat: MK.stat, q: MK.q}; pintarMk(); };
+  $("#mk-g").onchange = e => { MK.g = e.target.value; ["quien", "stat", "linea", "lado"].forEach(x => delete MK[x]); pintarMk(); };
+  $("#mk-s").onchange = e => { MK.stat = e.target.value; delete MK.lado; delete MK.q; pintarMk(); };
+  $("#mk-o").onchange = e => { MK.lado = e.target.value; MK.q = ""; $("#mk-q").value = ""; calc(); };
+  $("#mk-q").oninput = e => { MK.q = e.target.value; calc(); };
+  function calc() {
+    const p = (lista.find(o => o[0] === MK.lado) || [])[1], q = parseFloat(String(MK.q || "").replace(",", ".")), ev = p != null && q > 1 ? p * q - 1 : null;
+    $("#mk-r").innerHTML = `<div>Modelo<b>${pct(p, MK.stat === "marcador" ? 1 : 0)}</b></div><div>Cuota justa<b>${p > .005 && p < .995 ? fair(p) : "–"}</b></div><div>EV<b class="${ev == null ? "" : ev > 0 ? "pos" : "neg"}">${ev == null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>`;
+    if (!(p > .005 && p < .995)) { $("#mk-a").innerHTML = `<span class="cb-note">El modelo da ${pct(p)}: casi seguro o casi imposible, así que no lo suma.</span>`; return; }
+    const k = {...base, lado: MK.lado, cuota: q > 1 ? q : +(1 / p).toFixed(2), p, creado: true};
+    k.key = pickKey(k);
+    $("#mk-a").innerHTML = `${btnCmb(reg(k))}${btnTake(reg(k))}${q > 1 ? "" : '<span class="cb-note">Sin tu cuota entra con la cuota justa.</span>'}`;
+    syncBotones();
+  }
+  calc();
+}
 function abrirMk(pre) {
   MK_OPEN = true; if (pre) MK = pre;
   if ($("#combo-panel").hidden) abrirCombi(true); else pintarCombi();
 }
+document.addEventListener("click", e => { const b = e.target.closest("[data-mkres]"); if (b) abrirMk({id: b.dataset.mkres, g: "res:partido", stat: "1x2"}); });
 function syncMkBtn() { const b = $("#cb-mk"); if (b) b.textContent = MK_OPEN ? `← Combinada (${combi.get().length})` : "+ Crear pick"; }
 
 /* ---------- clics delegados: + Combinada, Lo tomo, gráficos y jugadores (toque, mouse y teclado) ---------- */
