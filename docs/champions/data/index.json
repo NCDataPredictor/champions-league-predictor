@@ -2,7 +2,7 @@
  "liga": "Champions",
  "temporada": "2026-27",
  "version": "futbol-0.1",
- "actualizado": "2026-12-07T08:26Z",
+ "actualizado": "2026-12-07T22:58Z",
  "ejemplo": false,
  "partidos": [
   {
@@ -715,7 +715,7 @@
     0.092
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -754,7 +754,7 @@
     0.104
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -793,7 +793,7 @@
     0.106
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -832,7 +832,7 @@
     0.096
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -871,7 +871,7 @@
     0.098
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -910,7 +910,7 @@
     0.133
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -949,7 +949,7 @@
     0.077
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -988,7 +988,7 @@
     0.084
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1027,7 +1027,7 @@
     0.091
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1066,7 +1066,7 @@
     0.134
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1105,7 +1105,7 @@
     0.187
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1144,7 +1144,7 @@
     0.129
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1183,7 +1183,7 @@
     0.106
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1222,7 +1222,7 @@
     0.092
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1261,7 +1261,7 @@
     0.113
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1300,7 +1300,7 @@
     0.133
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1339,7 +1339,7 @@
     0.128
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
@@ -1378,7 +1378,7 @@
     0.134
    ],
    "n_picks": 0,
-   "picks_desde": "2026-12-07T11:00Z",
+   "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
    "cuotas_capturadas": null,
