@@ -535,8 +535,9 @@
     "game": "AEK–GAL",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 5,
+    "u": -1.0
    },
    {
     "tipo": "equipo",
@@ -555,8 +556,9 @@
     "game": "AVL–PSG",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 20,
+    "u": 0.63
    },
    {
     "tipo": "equipo",
@@ -575,8 +577,9 @@
     "game": "BAR–MCI",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 9,
+    "u": 0.49
    },
    {
     "tipo": "equipo",
@@ -595,8 +598,9 @@
     "game": "BAY–SLA",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 1,
+    "u": -1.0
    },
    {
     "tipo": "equipo",
@@ -615,8 +619,9 @@
     "game": "MUN–RBL",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 5,
+    "u": -1.0
    },
    {
     "tipo": "equipo",
@@ -635,8 +640,9 @@
     "game": "NAP–BRU",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 6,
+    "u": 0.63
    },
    {
     "tipo": "equipo",
@@ -655,13 +661,14 @@
     "game": "ROM–SCP",
     "fecha": "2026-12-08",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 5,
+    "u": -1.0
    }
   ],
-  "estado": "pendiente",
+  "estado": "perdida",
   "cuota_final": 50.14,
-  "ganadas": 1,
-  "u": null
+  "ganadas": 4,
+  "u": -1.0
  }
 }
