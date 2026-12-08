@@ -72,6 +72,21 @@ def _ruta_champions():
     return cands[0][2] if cands else None
 
 
+def _lista(ruta):
+    """listView de Kambi para una ruta de grupo. La URL es /listView/<deporte>/<región>/<liga>/<participante>/matches:
+    la Champions no tiene región ("football/champions_league"), así que hay que rellenar con "all" hasta tres niveles
+    (football/champions_league/all/all/matches). Con un solo "all" Kambi responde 404 (falló así del 24-nov al 7-dic)."""
+    partes = ruta.split("/")
+    rutas = ["/".join(partes + ["all"] * max(0, 3 - len(partes))), ruta]
+    err = None
+    for r in dict.fromkeys(rutas):
+        try:
+            return _get(f"{BASE}/listView/{r}/all/matches.json?{Q}&useCombined=true")
+        except Exception as e:  # noqa: BLE001
+            err = e
+    raise err
+
+
 def eventos(liga="champions"):
     """Partidos de la liga en el primer catálogo de Kambi que responda (Unibet, Rushbet, BetPlay)."""
     global BASE, Q, CASA
@@ -79,12 +94,12 @@ def eventos(liga="champions"):
     for base, q, casa in OFERTAS:
         BASE, Q, CASA = base, q, casa
         try:
-            d = _get(f"{BASE}/listView/{LIGAS[liga]}/all/matches.json?{Q}&useCombined=true")
+            d = _lista(LIGAS[liga])
         except Exception as e:  # noqa: BLE001
             err = e
             try:
                 ruta = _ruta_champions()
-                d = _get(f"{BASE}/listView/{ruta}/all/matches.json?{Q}&useCombined=true") if ruta else None
+                d = _lista(ruta) if ruta else None
             except Exception as e2:  # noqa: BLE001
                 err, d = e2, None
         n = len((d or {}).get("events", []))
