@@ -502,6 +502,13 @@ def cmd_equipos(n=12):
     print(f"{len(ids)} equipos")
     ahora = datetime.now(timezone.utc)
     vistos = {}
+    n_part = len(glob.glob(os.path.join(DIR_LIGA, "partidos", "*.json")))
+    if len(ids) < 0.8 * 2 * n_part:
+        # FotMob a medias (8-dic-2026: 401 en casi todos los partidos y solo salió Viking): con tan pocos equipos el
+        # histórico quedaba con 1 equipo y la simulación de los demás se caía. Se deja el de la corrida anterior.
+        print(f"::warning::FotMob solo dio {len(ids)} de {2 * n_part} equipos: no se toca el histórico")
+        return
+    ok = 0
     for cod, info in sorted(ids.items()):
         try:
             d = _get(f"{BASE}/teams?id={info['fm']}")
@@ -515,6 +522,7 @@ def cmd_equipos(n=12):
                   and _utc(m["status"].get("utcTime") or "2000-01-01T00:00:00Z") < ahora)]
         hechos.sort(key=lambda m: m["status"].get("utcTime") or "")
         print(f"{cod}: {len(hechos)} jugados, se toman {min(n, len(hechos))}")
+        ok += bool(hechos)
         for m in hechos[-n:]:
             try:
                 vistos[m["id"]] = detalle(m["id"])
@@ -529,6 +537,9 @@ def cmd_equipos(n=12):
         except Exception as e:  # noqa: BLE001
             print(f"{mid}: no se pudo normalizar ({e})")
     ps.sort(key=lambda p: p["fecha"])
+    if ok < 0.8 * len(ids):
+        print(f"::warning::FotMob solo dio partidos de {ok} de {len(ids)} equipos: no se toca el histórico")
+        return
     if not ids or not ps:
         # FotMob no respondió (p. ej. el 401 desde el 2-dic-2026): se deja el histórico y equipos.json de la corrida
         # anterior en vez de dejarlos vacíos (el 2-dic quedaron en [] y el modelo se quedó sin partidos)
