@@ -34,7 +34,7 @@ EQUIPOS = {
     "SLA": ("Slavia Praga", ["slavia praha", "slavia prague", "slavia praga", "slavia"]),
     "VIL": ("Villarreal", ["villarreal"]),
     "ATM": ("Atlético de Madrid", ["atletico madrid", "atletico de madrid", "atl. madrid", "atletico"]),
-    "VIK": ("Viking", ["viking fk", "viking"]),
+    "VIK": ("Viking", ["viking fk", "viking", "viking stavanger"]),
     "BRU": ("Club Brugge", ["club brugge", "club bruges", "brugge kv"]),
     "LIV": ("Liverpool", ["liverpool"]),
     "INT": ("Inter", ["inter de milan", "inter milan", "internazionale", "inter"]),
