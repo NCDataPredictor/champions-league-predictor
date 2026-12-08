@@ -1823,6 +1823,54 @@
    "real": null,
    "u": 0.0,
    "jornada": 5
+  },
+  "2026-12-08-VIK-FEY|equipo|VIK|remates|14.5|under": {
+   "id": "2026-12-08-VIK-FEY",
+   "jornada": 6,
+   "fecha": "2026-12-08",
+   "local": "VIK",
+   "visitante": "FEY",
+   "tipo": "equipo",
+   "jugador": "VIK",
+   "equipo": "VIK",
+   "stat": "remates",
+   "linea": 14.5,
+   "lado": "under",
+   "cuota": 1.89,
+   "casa": "Kambi (Unibet)",
+   "p": 0.545,
+   "p_modelo": 0.771,
+   "p_casa": 0.475,
+   "ev": 0.03,
+   "error_cuota": false,
+   "suplente_oro": false,
+   "estado": "perdido",
+   "real": 22,
+   "u": -1.0
+  },
+  "2026-12-08-VIL-SAB|equipo|SAB|corners|3.5|over": {
+   "id": "2026-12-08-VIL-SAB",
+   "jornada": 6,
+   "fecha": "2026-12-08",
+   "local": "VIL",
+   "visitante": "SAB",
+   "tipo": "equipo",
+   "jugador": "SAB",
+   "equipo": "SAB",
+   "stat": "corners",
+   "linea": 3.5,
+   "lado": "over",
+   "cuota": 2.02,
+   "casa": "Kambi (Unibet)",
+   "p": 0.537,
+   "p_modelo": 0.67,
+   "p_casa": 0.454,
+   "ev": 0.085,
+   "error_cuota": false,
+   "suplente_oro": false,
+   "estado": "perdido",
+   "real": 3,
+   "u": -1.0
   }
  },
  "partidos": {
@@ -2293,6 +2341,58 @@
    "goles": 1,
    "id": "2026-11-25-SLA-VIL",
    "jornada": 5
+  },
+  "2026-12-08-VIK-FEY": {
+   "id": "2026-12-08-VIK-FEY",
+   "jornada": 6,
+   "fecha": "2026-12-08",
+   "local": "VIK",
+   "visitante": "FEY",
+   "marcador": "3-2",
+   "resultado": 0,
+   "modelo": [
+    0.422,
+    0.262,
+    0.317
+   ],
+   "mercado": [
+    0.437,
+    0.2427,
+    0.3203
+   ],
+   "pinnacle": [
+    0.4313162017949847,
+    0.24803425344953317,
+    0.3206495447554821
+   ],
+   "over25_modelo": 0.687,
+   "goles": 5
+  },
+  "2026-12-08-VIL-SAB": {
+   "id": "2026-12-08-VIL-SAB",
+   "jornada": 6,
+   "fecha": "2026-12-08",
+   "local": "VIL",
+   "visitante": "SAB",
+   "marcador": "4-2",
+   "resultado": 0,
+   "modelo": [
+    0.808,
+    0.129,
+    0.063
+   ],
+   "mercado": [
+    0.7898,
+    0.1273,
+    0.0828
+   ],
+   "pinnacle": [
+    0.8036473224634881,
+    0.12155165752260257,
+    0.07480102001390927
+   ],
+   "over25_modelo": 0.786,
+   "goles": 6
   }
  }
 }
