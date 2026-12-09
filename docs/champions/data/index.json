@@ -2,7 +2,7 @@
  "liga": "Champions",
  "temporada": "2026-27",
  "version": "futbol-0.1",
- "actualizado": "2026-12-09T17:28Z",
+ "actualizado": "2026-12-09T17:32Z",
  "ejemplo": false,
  "partidos": [
   {
@@ -1052,24 +1052,24 @@
    "derbi": null,
    "arbitro": "",
    "1x2": [
-    0.345,
-    0.279,
-    0.376
+    0.353,
+    0.277,
+    0.371
    ],
-   "goles": 3.13,
-   "over25": 0.597,
-   "ambos": 0.657,
-   "corners": 9.28,
-   "amarillas": 3.99,
+   "goles": 3.12,
+   "over25": 0.595,
+   "ambos": 0.655,
+   "corners": 9.29,
+   "amarillas": 3.98,
    "marcador": [
     "1-1",
-    0.121
+    0.122
    ],
-   "n_picks": 0,
+   "n_picks": 2,
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:25Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "BET": "oficial",
     "COM": "oficial"
@@ -1091,24 +1091,24 @@
    "derbi": null,
    "arbitro": "",
    "1x2": [
-    0.171,
-    0.255,
-    0.574
+    0.176,
+    0.26,
+    0.565
    ],
-   "goles": 2.76,
-   "over25": 0.517,
-   "ambos": 0.542,
-   "corners": 11.71,
-   "amarillas": 1.87,
+   "goles": 2.74,
+   "over25": 0.511,
+   "ambos": 0.544,
+   "corners": 11.7,
+   "amarillas": 1.86,
    "marcador": [
     "0-1",
-    0.122
+    0.123
    ],
-   "n_picks": 4,
+   "n_picks": 3,
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 3,
-   "cuotas_capturadas": "2026-12-09T17:26Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "SLO": "oficial",
     "SHA": "oficial"
@@ -1147,7 +1147,7 @@
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:25Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "ARS": "prevista (últimos 10)",
     "RMA": "prevista (últimos 10)"
@@ -1186,7 +1186,7 @@
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:25Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "BVB": "prevista (últimos 10)",
     "INT": "prevista (últimos 10)"
@@ -1225,7 +1225,7 @@
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:25Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "LAS": "prevista (últimos 10)",
     "FEN": "prevista (últimos 10)"
@@ -1264,7 +1264,7 @@
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:26Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "LEN": "prevista (últimos 10)",
     "BOD": "prevista (últimos 10)"
@@ -1303,7 +1303,7 @@
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:26Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "LIV": "prevista (últimos 10)",
     "POR": "prevista (últimos 10)"
@@ -1338,11 +1338,11 @@
     "1-2",
     0.104
    ],
-   "n_picks": 2,
+   "n_picks": 3,
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:26Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "PSV": "prevista (últimos 10)",
     "ATM": "prevista (últimos 10)"
@@ -1377,11 +1377,11 @@
     "1-1",
     0.105
    ],
-   "n_picks": 2,
+   "n_picks": 3,
    "picks_desde": null,
    "ejemplo": false,
    "n_errores": 0,
-   "cuotas_capturadas": "2026-12-09T17:26Z",
+   "cuotas_capturadas": "2026-12-09T17:29Z",
    "alineacion": {
     "VFB": "prevista (últimos 10)",
     "LIL": "prevista (últimos 10)"
@@ -1962,6 +1962,213 @@
    ],
    "armado": "2026-12-08T17:31Z",
    "congelado": true
+  },
+  "2026-12-09": {
+   "cuota": 61.28,
+   "p": 0.0189,
+   "ev": 0.158,
+   "n": 11,
+   "patas": [
+    {
+     "tipo": "equipo",
+     "jugador": "BET",
+     "equipo": "BET",
+     "stat": "corners",
+     "linea": 3.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "over",
+     "cuota": 1.56,
+     "p_modelo": 0.849,
+     "p": 0.65,
+     "ev": 0.014,
+     "id": "2026-12-09-BET-COM",
+     "game": "BET–COM",
+     "fecha": "2026-12-09",
+     "hora": "12:45"
+    },
+    {
+     "tipo": "jugador",
+     "jugador": "Diego Llorente",
+     "equipo": "BET",
+     "stat": "pases",
+     "linea": 49.5,
+     "suplente_oro": false,
+     "un_lado": true,
+     "lado": "over",
+     "cuota": 1.67,
+     "p_modelo": 0.898,
+     "p": 0.623,
+     "ev": 0.041,
+     "id": "2026-12-09-BET-COM",
+     "game": "BET–COM",
+     "fecha": "2026-12-09",
+     "hora": "12:45"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "partido",
+     "equipo": "partido",
+     "stat": "tarjetas",
+     "linea": 5.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "under",
+     "cuota": 1.33,
+     "p_modelo": 0.984,
+     "p": 0.772,
+     "ev": 0.026,
+     "id": "2026-12-09-SLO-SHA",
+     "game": "SLO–SHA",
+     "fecha": "2026-12-09",
+     "hora": "12:45"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "ARS",
+     "equipo": "ARS",
+     "stat": "corners",
+     "linea": 6.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "under",
+     "cuota": 1.37,
+     "p_modelo": 0.903,
+     "p": 0.738,
+     "ev": 0.011,
+     "id": "2026-12-09-ARS-RMA",
+     "game": "ARS–RMA",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "INT",
+     "equipo": "INT",
+     "stat": "corners",
+     "linea": 3.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "over",
+     "cuota": 1.52,
+     "p_modelo": 0.739,
+     "p": 0.673,
+     "ev": 0.023,
+     "id": "2026-12-09-BVB-INT",
+     "game": "BVB–INT",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "FEN",
+     "equipo": "FEN",
+     "stat": "tarjetas",
+     "linea": 2.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "under",
+     "cuota": 1.52,
+     "p_modelo": 0.71,
+     "p": 0.65,
+     "ev": -0.012,
+     "id": "2026-12-09-LAS-FEN",
+     "game": "LAS–FEN",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "BOD",
+     "equipo": "BOD",
+     "stat": "tarjetas",
+     "linea": 2.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "under",
+     "cuota": 1.27,
+     "p_modelo": 0.937,
+     "p": 0.791,
+     "ev": 0.004,
+     "id": "2026-12-09-LEN-BOD",
+     "game": "LEN–BOD",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "jugador",
+     "jugador": "Matěj Kovár",
+     "equipo": "PSV",
+     "stat": "atajadas",
+     "linea": 2.5,
+     "suplente_oro": false,
+     "un_lado": true,
+     "lado": "over",
+     "cuota": 1.39,
+     "p_modelo": 0.888,
+     "p": 0.71,
+     "ev": -0.012,
+     "id": "2026-12-09-PSV-ATM",
+     "game": "PSV–ATM",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "partido",
+     "equipo": "partido",
+     "stat": "remates",
+     "linea": 26.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "over",
+     "cuota": 1.65,
+     "p_modelo": 0.871,
+     "p": 0.639,
+     "ev": 0.055,
+     "id": "2026-12-09-PSV-ATM",
+     "game": "PSV–ATM",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "equipo",
+     "jugador": "LIL",
+     "equipo": "LIL",
+     "stat": "corners",
+     "linea": 2.5,
+     "casa": "Kambi (Unibet)",
+     "suplente_oro": false,
+     "lado": "over",
+     "cuota": 1.38,
+     "p_modelo": 0.89,
+     "p": 0.732,
+     "ev": 0.01,
+     "id": "2026-12-09-VFB-LIL",
+     "game": "VFB–LIL",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    },
+    {
+     "tipo": "jugador",
+     "jugador": "Dennis Seimen",
+     "equipo": "VFB",
+     "stat": "atajadas",
+     "linea": 1.5,
+     "suplente_oro": false,
+     "un_lado": true,
+     "lado": "over",
+     "cuota": 1.39,
+     "p_modelo": 0.901,
+     "p": 0.713,
+     "ev": -0.009,
+     "id": "2026-12-09-VFB-LIL",
+     "game": "VFB–LIL",
+     "fecha": "2026-12-09",
+     "hora": "15:00"
+    }
+   ],
+   "armado": "2026-12-09T17:32Z"
   }
  }
 }
