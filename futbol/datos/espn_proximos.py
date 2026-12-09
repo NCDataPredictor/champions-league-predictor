@@ -251,6 +251,14 @@ def proximos(liga, dias=10, jornada=None):
                     out["match"][k] = viejo["match"][k]
             if not al["estado"] and (viejo.get("alineaciones") or {}).get("estado"):
                 out["alineaciones"] = viejo["alineaciones"]
+        # Con alineación oficial, quien está en el XI o en el banco no es baja: las bajas conservadas de FotMob son
+        # de antes del bloqueo (2-dic) y borraban titulares del XI (Como, Slovan y Shakhtar el 9-dic-2026).
+        if out["alineaciones"].get("estado") == "oficial":
+            for t in (L, V):
+                conv = set((out["alineaciones"].get(t) or {}).get("titulares") or []) | \
+                    set((out["alineaciones"].get(t) or {}).get("banco") or [])
+                if conv and out["bajas"].get(t):
+                    out["bajas"][t] = [b for b in out["bajas"][t] if b.get("jugador") not in conv]
         with open(f, "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=1)
         b = out["bajas"]
