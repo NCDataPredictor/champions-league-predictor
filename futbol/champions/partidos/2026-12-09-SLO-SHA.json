@@ -227,49 +227,14 @@
     "motivo": "lesion",
     "regreso": "Mid January 2027",
     "p_juega": 0.0
-   },
-   {
-    "jugador": "SLO-264221",
-    "nombre": "Kevin Wimmer",
-    "motivo": "lesion",
-    "regreso": "Mid December 2026",
-    "p_juega": 0.0
-   },
-   {
-    "jugador": "SLO-1206542",
-    "nombre": "Suleiman Camara",
-    "motivo": "lesion",
-    "regreso": "Mid December 2026",
-    "p_juega": 0.0
-   },
-   {
-    "jugador": "SLO-1201843",
-    "nombre": "Artur Gajdoš",
-    "motivo": "lesion",
-    "regreso": "Doubtful",
-    "p_juega": 0.5
    }
   ],
   "SHA": [
-   {
-    "jugador": "SHA-1460572",
-    "nombre": "Gleiker Mendoza",
-    "motivo": "lesion",
-    "regreso": "Late January 2027",
-    "p_juega": 0.0
-   },
    {
     "jugador": "SHA-1483508",
     "nombre": "Kauã Elias",
     "motivo": "lesion",
     "regreso": "Late January 2027",
-    "p_juega": 0.0
-   },
-   {
-    "jugador": "SHA-844186",
-    "nombre": "Pedrinho",
-    "motivo": "lesion",
-    "regreso": "Early January 2027",
     "p_juega": 0.0
    },
    {
