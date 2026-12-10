@@ -758,8 +758,9 @@
     "game": "ARS–RMA",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 9,
+    "u": -1.0
    },
    {
     "tipo": "equipo",
@@ -778,8 +779,9 @@
     "game": "BVB–INT",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 6,
+    "u": 0.52
    },
    {
     "tipo": "equipo",
@@ -798,8 +800,9 @@
     "game": "LAS–FEN",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 2,
+    "u": 0.52
    },
    {
     "tipo": "equipo",
@@ -818,8 +821,9 @@
     "game": "LEN–BOD",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 1,
+    "u": 0.27
    },
    {
     "tipo": "jugador",
@@ -838,8 +842,9 @@
     "game": "PSV–ATM",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 3,
+    "u": 0.39
    },
    {
     "tipo": "equipo",
@@ -858,8 +863,9 @@
     "game": "PSV–ATM",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "perdido",
+    "real": 24,
+    "u": -1.0
    },
    {
     "tipo": "equipo",
@@ -878,8 +884,9 @@
     "game": "VFB–LIL",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 3,
+    "u": 0.38
    },
    {
     "tipo": "jugador",
@@ -898,13 +905,14 @@
     "game": "VFB–LIL",
     "fecha": "2026-12-09",
     "hora": "15:00",
-    "estado": "pendiente",
-    "real": null
+    "estado": "ganado",
+    "real": 4,
+    "u": 0.39
    }
   ],
-  "estado": "pendiente",
+  "estado": "perdida",
   "cuota_final": 61.28,
-  "ganadas": 2,
-  "u": null
+  "ganadas": 8,
+  "u": -1.0
  }
 }
