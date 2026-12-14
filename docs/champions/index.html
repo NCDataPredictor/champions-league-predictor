@@ -159,6 +159,18 @@ main { padding-block: 22px 60px }
 .mc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
 .mc-when { font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
 .mc-when b { color: var(--ink); font-size: 14px }
+/* 14-dic: partidos ya jugados de la jornada, abajo y compactos (marcador real + si el modelo acertó) */
+.jg-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) }
+.jcard { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; padding: 12px 14px; opacity: .92 }
+.jcard:hover { opacity: 1 }
+.jc-row { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: 8px }
+.jc-row .nm { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.jc-row .nm.r { text-align: right }
+.jc-sc { font: 700 20px var(--mono); white-space: nowrap; text-align: center }
+.jc-sc .tag { font-size: 11px }
+.jcard .sub { font-size: 12px }
+.tjug .pj-sub { display: none }
+@media (max-width: 560px) { .tjug .c-part { display: none } .tjug .pj-sub { display: block } }
 .mc-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; text-align: center }
 .mc-t { display: grid; justify-items: center; gap: 6px; min-width: 0 }
 .mc-t .nm { font: 700 19px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -1134,13 +1146,15 @@ function bar3(p, L, V, i = 0) {
 function inicio() {
   const todos = IDX.partidos, jugados = todos.filter(empezo);
   // pedido de Nicolas (25-nov): en el inicio solo lo que falta por jugar; lo jugado va a "Resultados"
-  const ps = jugados.length < todos.length ? todos.filter(p => !empezo(p)) : todos;
+  // 14-dic: aunque ya se haya jugado todo, lo jugado no vuelve arriba; baja a "Ya jugados" (partidos + sus picks)
+  const ps = todos.filter(p => !empezo(p));
   // la jornada en curso es la misma que la barra marca como nueva (index.json acumula jornadas viejas)
-  const G = tkGrupos(), j = G.ja ?? "", jugJ = G.act.filter(empezo).length;
+  const G = tkGrupos(), j = G.ja ?? "", jug = G.act.filter(empezo).sort((a, b) => (b.fecha + b.hora_bogota).localeCompare(a.fecha + a.hora_bogota)), jugJ = jug.length;
   const picks = ps.reduce((a, p) => a + (p.n_picks || 0), 0);
   $("#app").innerHTML = `
   <div data-ncdp-tira></div>
   <div class="section"><h2>Jornada ${esc(j)}</h2><span class="eyebrow">${ps === todos ? todos.length + " partidos" : `${ps.length} por jugar${jugJ ? ` · ${jugJ} ya jugados` : ""}`} · ${esc(IDX.temporada)}</span></div>
+  ${ps.length ? "" : `<div class="card callout">Ya se jugaron todos los partidos de la jornada ${esc(j)}. Abajo están los marcadores y cómo les fue a los picks; la jornada siguiente aparece aquí apenas se publique.</div>`}
   <div class="grid">${ps.map((p, i) => { const L = p.local, V = p.visitante, x = p["1x2"], fav = x[0] >= x[2] ? 0 : 2;
     const meter = (v, hi) => `<div class="meter"><i class="${v >= hi ? "hi" : ""}" style="width:${Math.round(v * 100)}%"></i></div>`;
     const al = p.alineacion[L] === p.alineacion[V] ? p.alineacion[L] : `${p.alineacion[L]} / ${p.alineacion[V]}`;
@@ -1164,15 +1178,18 @@ function inicio() {
       </div>
       <div class="mc-foot"><span>${ic("arbitro")}Árbitro <b>${esc(p.arbitro || "por designar")}</b> · Bajas ${esc(L)} <b>${p.bajas[L] || 0}</b> · ${esc(V)} <b>${p.bajas[V] || 0}</b></span><span class="mc-go">Ver partido <span>→</span></span></div>
     </a>`; }).join("")}</div>
-  ${plegable("picks", `<h2>${ic("over")}Picks ${ps === todos ? "de la jornada" : "por jugar"}</h2><span class="eyebrow">${picks} picks · cuotas de Betano</span>`, `
+  ${ps.length ? `${plegable("picks", `<h2>${ic("over")}Picks ${ps === todos ? "de la jornada" : "por jugar"}</h2><span class="eyebrow">${picks} picks · cuotas de Betano</span>`, `
   ${picks ? "" : abrePicks(ps) ? `<div class="card callout">Los picks de esta jornada se publican <b>${esc(abrePicks(ps))}</b> (hora Bogotá), la mañana antes del primer partido, con las cuotas y alineaciones más frescas. Mientras tanto, en cada partido están sus probabilidades y la cuota justa (1 / probabilidad) para compararla con la de tu casa.</div>` : `<div class="card callout">Todavía no hay cuotas cargadas, así que no hay picks: el modelo nunca supone una cuota. Mientras tanto, en cada partido están sus probabilidades y la cuota justa (1 / probabilidad) para compararla con la de tu casa.</div>`}
   <div id="picks"></div>`)}
-  ${plegable("errores", `<h2>${ic("tarjetas")}Errores de cuota</h2><span class="eyebrow">línea de la casa lejos de lo que pasa en la cancha</span>`, `<div id="errores"></div>`)}
+  ${plegable("errores", `<h2>${ic("tarjetas")}Errores de cuota</h2><span class="eyebrow">línea de la casa lejos de lo que pasa en la cancha</span>`, `<div id="errores"></div>`)}` : ""}
+  ${jug.length ? plegable("jugados", `<h2>${ic("goles")}Ya jugados</h2><span class="eyebrow" id="jug-resumen">${jug.length} partido${jug.length > 1 ? "s" : ""}</span>`, jugadosCards(jug) + `<div id="picks-jugados"></div>`) : ""}
   ${sonadoraHTML()}
   ${resultadosHTML(jugados)}`;
   bindPlegables($("#app"));
+  if (jug.length) picksJugados(jug);
   contar($("#app"));
   const errVacio = `<div class="card callout">Ningún error de cuota en esta jornada. Aparece uno cuando la casa da ≤ 45% a algo que se cumplió en ≥ 70% de los partidos recientes de los dos equipos, con el promedio al menos un 20% lejos de la línea y el modelo del mismo lado.</div>`;
+  if (!ps.length) return;
   if (!picks) { $("#errores").innerHTML = errVacio; return; }
   Promise.all(ps.filter(p => p.n_picks).map(p => partido(p.id))).then(ds => {
     if (!$("#picks")) return;   // ya se navegó a otra vista
@@ -1184,6 +1201,45 @@ function inicio() {
     bindPicks($("#app"), rows);
   });
 }
+/* ---------- 14-dic (pedido de Nicolas): lo ya jugado de la jornada va abajo, en su propia sección ----------
+   Arriba quedan los partidos y picks por jugar; abajo, los partidos que ya empezaron (marcador real y si el modelo
+   acertó el 1X2) y sus picks liquidados con resultados.json (misma liquidación que Mis picks). */
+const yaEmpezo = p => +new Date(p.utc ? p.utc : `${p.fecha}T${p.hora_bogota || "00:00"}:00-05:00`) <= Date.now();
+const golesRes = p => { const r = RES && RES.partidos && RES.partidos[p.id]; if (!r) return null;
+  const gl = (r.equipos[r.local] || {}).goles, gv = (r.equipos[r.visitante] || {}).goles; return gl == null || gv == null ? null : [gl, gv]; };
+const enVivo = p => Date.now() < +new Date(p.utc ? p.utc : `${p.fecha}T${p.hora_bogota || "00:00"}:00-05:00`) + 2.25 * 3600e3;
+function jugadosCards(js) {
+  return `<div class="grid jg-grid">${js.map((p, i) => { const L = p.local, V = p.visitante, g = golesRes(p), x = p["1x2"] || [0, 0, 0];
+    const fav = x[0] >= x[1] && x[0] >= x[2] ? 0 : x[2] >= x[1] ? 2 : 1, s = g ? (g[0] > g[1] ? 0 : g[0] === g[1] ? 1 : 2) : null;
+    const pred = [`gana ${tname(L)}`, "empate", `gana ${tname(V)}`][fav];
+    return `<a class="card jcard reveal" style="--i:${i}" href="#${esc(p.id)}">
+      <span class="mc-when">${esc(fecha(p.fecha))} · <b>${esc(p.hora_bogota || "")}</b></span>
+      <div class="jc-row">${crest(L, 30)}<span class="nm">${esc(tname(L))}</span><b class="jc-sc">${g ? `${g[0]} – ${g[1]}` : `<span class="tag ${enVivo(p) ? "hot" : ""}">${enVivo(p) ? "en juego" : "sin marcador"}</span>`}</b><span class="nm r">${esc(tname(V))}</span>${crest(V, 30)}</div>
+      <span class="sub">Modelo: ${esc(pred)} · ${pct(x[fav])}${s == null ? "" : s === fav ? ' <span class="tag ok">✓ acertó</span>' : ' <span class="tag hot">✗ falló</span>'}</span></a>`; }).join("")}</div>`;
+}
+const estTag = r => `<span class="tag ${r.estado === "ganado" ? "ok" : r.estado === "perdido" ? "hot" : ""}">${r.estado === "ganado" ? "✓ ganado" : r.estado === "perdido" ? "✗ perdido" : r.estado === "no jugó" ? "nulo · no jugó" : esc(r.estado)}</span>`;
+async function picksJugados(js) {
+  const el = $("#picks-jugados"); if (!el) return;
+  const conP = js.filter(p => p.n_picks);
+  if (!conP.length) { el.innerHTML = `<p class="note">Estos partidos no tuvieron picks.</p>`; return; }
+  let ds, R;
+  try { [ds, R] = await Promise.all([Promise.all(conP.map(p => partido(p.id))), resultados()]); } catch (e) { el.innerHTML = `<p class="note">No se pudieron cargar los picks jugados.</p>`; return; }
+  if (!$("#picks-jugados")) return;   // ya se navegó a otra vista
+  const rows = ds.flatMap(d => d.picks.map(k => ({...k, id: d.id, game: d.match.local + "–" + d.match.visitante, fecha: d.match.fecha, hora: d.match.hora_bogota})))
+    .map(k => ({k, r: liquidar(k, R)})).sort((a, b) => (b.k.fecha + (b.k.hora || "")).localeCompare(a.k.fecha + (a.k.hora || "")));
+  const g = rows.filter(x => x.r.estado === "ganado").length, pd = rows.filter(x => x.r.estado === "perdido").length;
+  const u = rows.reduce((a, x) => a + (x.r.u || 0), 0), sg = v => (v >= 0 ? "+" : "") + v.toFixed(2);
+  const cab = $("#jug-resumen"); if (cab) cab.textContent = `${js.length} partido${js.length > 1 ? "s" : ""} · ${rows.length} picks${g + pd ? ` · ${g} ganados · ${pd} perdidos · ${sg(u)} u` : ""}`;
+  el.innerHTML = `<p class="eyebrow" style="margin:18px 0 8px">Picks de estos partidos</p>
+  <div class="card scroll" style="padding:6px 10px"><table class="tjug" data-sort-key="picks-jugados">
+    <tr><th>Pick</th><th class="c-part">Partido</th><th>Cuota</th><th>Resultado</th></tr>
+    ${rows.map(({k, r}) => `<tr><td data-sort="${esc(pickTxt(k))}" style="white-space:normal;min-width:170px">${ic(k.stat)}${esc(pickTxt(k))}${k.error_cuota ? ' <span class="tag hot">error de cuota</span>' : ""}<a class="sub pj-sub" href="#${esc(k.id)}">${esc(k.game)}</a></td>
+      <td class="c-part" data-sort="${esc(k.fecha + " " + (k.hora || ""))}"><a href="#${esc(k.id)}">${esc(k.game)}</a></td>
+      <td class="n"><b>${(+k.cuota).toFixed(2)}</b></td><td data-sort="${esc(r.estado)}">${estTag(r)}${r.real != null ? `<span class="sub" style="display:block">real ${esc(r.real)}</span>` : ""}</td></tr>`).join("")}
+  </table></div>
+  <p class="note">Liquidados con el resultado real, 1 unidad por pick a la cuota publicada. Los que dicen "pendiente" se liquidan cuando el partido termina y entra al histórico.</p>`;
+}
+
 // Los números cuentan desde 0 al aparecer (se respeta "reducir movimiento").
 function contar(root) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
