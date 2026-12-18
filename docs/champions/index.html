@@ -618,6 +618,10 @@ dialog.sheet::backdrop { background: rgba(5, 6, 25, .55); backdrop-filter: blur(
 .lec-ln li { display: grid; grid-template-columns: minmax(0, 1fr) 46px 46px 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px }
 .lec-ln li:last-child { border-bottom: 0 } .lec-ln .sub { display: block; font-size: 12px; color: var(--muted) }
 .lec-ln .lp { text-align: right; font-weight: 600 } .lec-ln .lp.hi { color: var(--good) } .lec-ln .n { text-align: right; color: var(--muted); font-size: 12.5px }
+.lec-fig { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.lec-fig ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px } .lec-fig .sub { display: block; font-size: 12.5px; color: var(--muted) }
+.lec-arr { margin: 8px 0 2px; padding: 8px 12px 2px; border-radius: 10px; background: var(--accent-soft); border-left: 3px solid var(--accent) }
+.lec-arr .lec-ln li { border-bottom: 0 }
 .lec-par { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
 .lec-par > ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 13.5px }
 .lec-par .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px } .lec-par .vs { opacity: .85 }
@@ -1336,16 +1340,29 @@ function parecidosHTML(d) {
   return d.lectura ? `<details class="lec-par"><summary><span class="eyebrow">Contra rivales parecidos esta temporada</span></summary><ul>${body}</ul></details>`
     : `<div class="lec-par"><span class="eyebrow">Contra rivales parecidos esta temporada</span><ul>${body}</ul></div>`;
 }
+function figurasHTML(d) {   // jugadores clave: prob. de marcar del modelo + goles recientes y contra el rival
+  const F = d.figuras; if (!F) return "";
+  const fila = t => (F[t] || []).map(f => `<li><span class="who" style="gap:6px">${crest(t, 16)}<b>${esc(f.nombre)}</b></span>
+      <span class="sub">${pct(f.p_gol)} de marcar · ${f.g5} ${f.g5 === 1 ? "gol" : "goles"} en sus últimos ${f.n5}${f.racha >= 2 ? ` · marcó en los últimos ${f.racha}` : ""} · ${f.g_temp} en la temporada${f.pj_rival ? ` · ${f.g_rival} en ${f.pj_rival} ${f.pj_rival === 1 ? "partido" : "partidos"} contra ${esc(tname(t === d.match.local ? d.match.visitante : d.match.local))}` : ""}</span></li>`).join("");
+  const body = fila(d.match.local) + fila(d.match.visitante);
+  return body ? `<div class="lec-fig"><span class="eyebrow">Jugadores clave</span><ul>${body}</ul></div>` : "";
+}
+function arriesgoHTML(d) {
+  const x = d.lectura && d.lectura.me_arriesgo; if (!x) return "";
+  return `<div class="lec-arr"><span class="eyebrow">Me arriesgaría con</span><ul class="lec-ln">${lecLinea(d, x)}</ul></div>`;
+}
 function lecturaHTML(d) {
-  const x = d.lectura, par = parecidosHTML(d);
-  if (!x && !par) return "";
+  const x = d.lectura, par = parecidosHTML(d), fig = figurasHTML(d);
+  if (!x && !par && !fig) return "";
   const L = d.match.local, V = d.match.visitante;
   return `<div class="card lec reveal" style="margin-bottom:14px;--c1:${tcol(L)[1]};--c2:${tcol(V)[1]}">
     <div class="toolbar"><h3>Cómo se jugaría</h3><span class="sub">${x ? "lectura del analista: cómo juegan + datos del modelo" : "cómo le fue a cada uno contra estilos parecidos"}</span></div>
     ${x ? `${x.titulo ? `<p class="lec-t">${esc(x.titulo)}</p>` : ""}
     <ul class="lec-eq">${[L, V].filter(t => (x.como_juegan || {})[t]).map(t => `<li><span class="who" style="gap:6px">${crest(t, 18)}<b>${esc(tname(t))}</b></span> ${esc(x.como_juegan[t])}</li>`).join("")}</ul>
     ${x.desarrollo ? `<p class="lec-d">${esc(x.desarrollo)}</p>` : ""}
-    ${x.lineas && x.lineas.length ? `<div><span class="eyebrow">Lo que eso favorece</span><ul class="lec-ln">${x.lineas.map(l => lecLinea(d, l)).join("")}</ul></div>` : ""}` : ""}
+    ${x.lineas && x.lineas.length ? `<div><span class="eyebrow">Lo que eso favorece</span><ul class="lec-ln">${x.lineas.map(l => lecLinea(d, l)).join("")}</ul></div>` : ""}
+    ${arriesgoHTML(d)}` : ""}
+    ${fig}
     ${par}
     ${x ? `<p class="note">Probabilidades del modelo en esta corrida y cuota justa; <b>+</b> la suma a Mi combinada. Lectura escrita el ${esc(fecha(x.escrita))} con la prensa de la semana${x.fuentes && x.fuentes.length ? ` (${x.fuentes.map(f => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a>`).join(", ")})` : ""}: no es un consejo de apuesta.</p>` : ""}
   </div>`;

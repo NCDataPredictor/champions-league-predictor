@@ -444,6 +444,7 @@ def main():
             res["cuotas_casa"] = {"casa": extracto.get("casa"), "capturado": extracto.get("capturado"),
                                   "1x2": mk.get("Resultado del partido"), "ambos": mk.get("Ambos equipos anotan")}
         res["lectura"] = lectura.para(a.liga, res)
+        res["figuras"] = lectura.figuras(res, hist, cfg["temporada"])
         with open(os.path.join(outdir, res["id"] + ".json"), "w", encoding="utf-8") as fh:
             json.dump(res, fh, ensure_ascii=False, separators=(",", ":"))
         sims_web.exportar(*_SIMS_WEB.pop(res["id"]), res, outdir)
