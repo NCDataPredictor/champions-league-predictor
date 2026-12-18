@@ -610,6 +610,13 @@ dialog.sheet::backdrop { background: rgba(5, 6, 25, .55); backdrop-filter: blur(
 .btn.ghost { background: none; color: var(--accent); border-color: var(--line) }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .cb-note { margin: 0; font-size: 12px; color: var(--muted) } .cb-note.warn { color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 7px 9px }
+.cb-sug { margin: 12px 0 4px; padding-top: 10px; border-top: 1px solid var(--line) }
+.cb-sug h3 { margin: 0 0 4px; font: 600 15px var(--body) }
+.sg-list { list-style: none; margin: 6px 0 8px; padding: 0 }
+.sg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line) }
+.sg-list li > :not(.btn) { grid-column: 1 } .sg-list .btn { grid-column: 2; grid-row: 1 / span 3; padding: 6px 12px }
+.sg-t { font-size: 13.5px } .sg-n { font-size: 12.5px; color: var(--muted) } .sg-n b { color: var(--good, var(--accent)) } .sg-w { font-size: 12px; color: var(--muted) }
+.linkb { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer }
 .cb-empty { padding: 14px 0; font-size: 14px; color: var(--muted) } .cb-empty ol { margin: 8px 0 0; padding-left: 20px } .cb-empty li { margin: 4px 0 }
 main { padding-bottom: 96px }
 /* secciones que se comprimen (picks, errores, soñadora); el estado queda en este navegador */
@@ -2156,6 +2163,7 @@ const legKey = o => o.key || pickKey(o);
 const legDe = k => { const o = {key: legKey(k), id: k.id, game: k.game || k.id.slice(11), fecha: k.fecha || k.id.slice(0, 10), tipo: k.tipo, jugador: k.jugador, equipo: k.equipo,
   stat: k.stat, lado: k.lado, linea: k.linea, cuota: +k.cuota, p: k.p, error_cuota: !!k.error_cuota};
   if (k.creado) o.creado = true;
+  if (k.sugerida) o.sugerida = true;
   if (k.sin_cuota) { o.sin_cuota = true; o.p_over = k.p_over; } return o; };
 // "+" en una línea del modelo (sin cuota de la casa): entra con la cuota justa y lado "más de"; en el panel se cambia.
 function addLinea(d, x) {
@@ -2194,7 +2202,203 @@ function toggleCombi(k) {
   combi.set(v); syncBotones(); pintarCombi();
   if (!quitar) { const p = $("#combo-pill"); p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); }
 }
-const cuotaComb = v => v.reduce((a, k) => a * (+k.cuota || 1), 1), probComb = v => v.reduce((a, k) => a * k.p, 1);
+const cuotaComb = v => v.reduce((a, k) => a * (+k.cuota || 1), 1);
+function probComb(v) { const g = gruposComb(v); return Object.values(g).reduce((t, is) => t * probGrupo(is.map(i => v[i])).p, 1); }
+/* ---------- Mi combinada: patas del mismo partido contadas juntas y sugerencias (18-dic, pedido de Nicolas, como en la NBA) ----------
+   data/sims/<id>.bin (futbol/sims_web.py) trae 2.000 simulaciones del partido: por equipo (goles, córners, tarjetas…) y por
+   jugador (si jugó y sus props). Con ellas la probabilidad de las patas de un mismo partido se cuenta junta (producto ×
+   factor de correlación de la muestra) y se buscan cambios de pata que suban la probabilidad del ticket:
+    · "igual pago": cuota de la pata nueva >= SUG_KEEP × la de la tuya; se elige la que más sube el ticket.
+    · "línea más segura": mismo mercado con una línea más fácil que suba la pata >= SUG_SAFE puntos.
+   Candidatas del partido: sus picks (cuota real) y las líneas del modelo de equipo, total, resultado y jugadores
+   (probables titulares) con prob. entre 50% y 95%; su cuota se estima con el margen de una casa colombiana (≈).
+   Patas que se estorban: par del mismo partido que sale junto SUG_CLASH menos que multiplicando sus probabilidades. */
+const SUG_KEEP = 0.85, SUG_SAFE = 0.10, SUG_MIN = 0.05, SUG_CLASH = 0.93, SUG_HELP = 1.05, SUG_N = 5, SUG_MARGEN = 1.07;
+const SIMS = {}, SUG_FETCH = new Set();
+let SUG_MEMO = {}, SUG_LAST = null, SUG_UNDO = null;
+const repintarCombi = () => { SUG_MEMO = {}; pintarCombi(); };
+function loadSims(id) {
+  if (id in SIMS) return;
+  SIMS[id] = "loading";
+  fetch(`data/sims/${encodeURIComponent(id)}.bin`).then(r => r.ok ? r.arrayBuffer() : null).then(b => {
+    if (!b) { SIMS[id] = null; return; }
+    const len = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, len))), c = {};
+    let o = 4 + len; o += o % 2;
+    (h.c16 || []).forEach(k => { c[k] = new Uint16Array(b, o, h.n); o += 2 * h.n; });
+    h.cols.forEach(k => { c[k] = new Uint8Array(b, o, h.n); o += h.n; });
+    SIMS[id] = {n: h.n, L: h.L, V: h.V, c, m: {}};
+  }).catch(() => { SIMS[id] = null; }).finally(repintarCombi);
+}
+const simsDe = id => { loadSims(id); const S = SIMS[id]; return S && S !== "loading" ? S : null; };
+// (acierta, válida) por simulación, como liquidar(): resultado con los goles; jugador anulado si no jugó.
+function simLeg(k, S) {
+  const key = [k.tipo, k.jugador, k.equipo, k.stat, k.lado, k.linea].join("|");
+  if (key in S.m) return S.m[key];
+  const c = S.c, n = S.n, hit = new Uint8Array(n);
+  let ok = null, val = null;
+  if (k.tipo === "resultado") {
+    const a = c[S.L + "|goles"], b = c[S.V + "|goles"];
+    if (!a || !b) return S.m[key] = null;
+    for (let i = 0; i < n; i++) { const s = a[i] > b[i] ? "1" : a[i] === b[i] ? "X" : "2";
+      hit[i] = k.stat === "1x2" ? k.lado === s : k.stat === "doble" ? k.lado.includes(s) : k.stat === "marcador" ? k.lado === `${a[i]}-${b[i]}` : (a[i] > 0 && b[i] > 0) === (k.lado === "si"); }
+  } else {
+    if (k.tipo === "equipo") {
+      const col = t => { if (k.stat !== "tarjetas") return c[t + "|" + k.stat]; const a = c[t + "|amarillas"], r = c[t + "|rojas"];
+        if (!a || !r) return null; const x = new Uint16Array(n); for (let i = 0; i < n; i++) x[i] = a[i] + r[i]; return x; };
+      if (k.jugador === "partido") { const a = col(S.L), b = col(S.V); if (a && b) { val = new Uint16Array(n); for (let i = 0; i < n; i++) val[i] = a[i] + b[i]; } }
+      else val = col(k.jugador);
+    } else if (k.tipo === "jugador") { val = c[`${k.equipo}|${k.jugador}|${k.stat}`]; ok = c[`${k.equipo}|${k.jugador}|on`]; }
+    if (!val || k.linea == null) return S.m[key] = null;
+    for (let i = 0; i < n; i++) hit[i] = k.lado === "over" ? val[i] > k.linea : val[i] < k.linea;
+  }
+  let w = 0, v = 0;
+  for (let i = 0; i < n; i++) if (!ok || ok[i]) { v++; w += hit[i]; }
+  return S.m[key] = {hit, ok, marg: v ? w / v : 0};
+}
+function simJoint(legs, S) {   // factor de correlación: P(todas) / producto de las marginales, en la muestra
+  const hs = legs.map(k => simLeg(k, S));
+  if (hs.some(h => !h)) return null;
+  let all = 0, nok = 0;
+  for (let i = 0; i < S.n; i++) {
+    if (hs.some(h => h.ok && !h.ok[i])) continue;
+    nok++; if (hs.every(h => h.hit[i])) all++;
+  }
+  const ind = hs.reduce((t, h) => t * h.marg, 1);
+  return nok >= 100 && ind > 0 ? all / nok / ind : null;
+}
+function probGrupo(legs, S) {   // prob. de las patas de un mismo partido: producto × factor de la muestra
+  const prod = legs.reduce((a, k) => a * k.p, 1);
+  if (legs.length < 2) return {p: prod, indep: prod};
+  S = S === undefined ? simsDe(legs[0].id) : S;
+  const f = S ? simJoint(legs, S) : null;
+  return f == null ? {p: prod, indep: prod, loading: SIMS[legs[0].id] === "loading"} : {p: Math.min(prod * f, ...legs.map(k => k.p)), indep: prod, f};
+}
+const gruposComb = v => { const g = {}; v.forEach((k, i) => (g[k.id] ||= []).push(i)); return g; };
+function infoComb(v) {
+  const g = gruposComb(v), out = [];
+  Object.values(g).forEach(is => { if (is.length > 1) out.push({game: v[is[0]].game, ...probGrupo(is.map(i => v[i]))}); });
+  return out;
+}
+const partidoIdx = id => IDX && (IDX.partidos || []).find(x => x.id === id);
+const sinEmpezar = id => { const p = partidoIdx(id); return !!p && !yaEmpezo(p); };
+const cuotaEst = p => Math.round(100 / Math.min(p * SUG_MARGEN, .995)) / 100;
+function sugPool(d) {   // candidatas del partido (con los campos de una pata)
+  const L = d.match.local, V = d.match.visitante, base = {id: d.id, game: L + "–" + V, fecha: d.match.fecha}, out = [], seen = new Set();
+  const add = (o, p, cuota, sug) => { if (!(p >= .5 && p <= .95)) return; const k = {...base, ...o, p, cuota: cuota || cuotaEst(p)};
+    if (sug) k.sugerida = true; if (k.cuota < 1.1) return; k.key = pickKey(k); if (seen.has(k.key)) return; seen.add(k.key); out.push(k); };
+  (d.picks || []).forEach(x => add({tipo: x.tipo, jugador: x.jugador, equipo: x.equipo, stat: x.stat, linea: x.linea, lado: x.lado, error_cuota: !!x.error_cuota}, x.p, +x.cuota));
+  const lineas = (o, ov) => (ov || []).forEach(([l, po]) => { add({...o, linea: l, lado: "over"}, po, 0, 1); add({...o, linea: l, lado: "under"}, 1 - po, 0, 1); });
+  const ST_EQ = ["goles", "corners", "tarjetas", "remates", "remates_puerta", "faltas", "offsides"];
+  ST_EQ.forEach(s => { lineas({tipo: "equipo", jugador: "partido", equipo: "partido", stat: s}, ((d.partido.totales || {})[s] || {}).over);
+    [L, V].forEach(t => lineas({tipo: "equipo", jugador: t, equipo: t, stat: s}, ((d.equipos[t] || {})[s] || {}).over)); });
+  const pa = d.partido, r = {tipo: "resultado", jugador: "partido", stat: ""};
+  if (pa["1x2"]) ["1", "X", "2"].forEach((s, i) => add({...r, stat: "1x2", lado: s}, pa["1x2"][i], 0, 1));
+  Object.entries(pa.doble_oportunidad || {}).forEach(([s, p]) => add({...r, stat: "doble", lado: s}, p, 0, 1));
+  if (pa.ambos_marcan != null) { add({...r, stat: "btts", lado: "si"}, pa.ambos_marcan, 0, 1); add({...r, stat: "btts", lado: "no"}, 1 - pa.ambos_marcan, 0, 1); }
+  [L, V].forEach(t => (d.jugadores[t] || []).filter(j => j.p_titular >= .7).forEach(j => STATS_J.forEach(s => {
+    const st = j.stats[s]; if (st) lineas({tipo: "jugador", jugador: j.nombre, equipo: t, stat: s}, st.titular_over || st.over); })));
+  return out;
+}
+const mercadoDe = k => k.tipo === "resultado" ? "resultado" : `${k.tipo}|${k.jugador}|${k.stat}`;
+const sugClash = (a, b) => mercadoDe(a) === mercadoDe(b);   // mismo mercado: la casa no deja combinarlas
+function comboSuggest() {
+  const v = combi.get();
+  if (v.length < 2) return null;
+  const G = gruposComb(v), ids = Object.keys(G).filter(sinEmpezar);
+  const st = v.map(k => `${k.key}:${k.p}:${k.cuota}`).join(";") + "|" + ids.map(id => `${CACHE[id] ? 1 : 0}${SIMS[id] === "loading" ? "l" : SIMS[id] ? 1 : 0}`).join("");
+  if (SUG_MEMO.key === st) return SUG_MEMO.val;
+  let pending = false;
+  ids.forEach(id => {
+    if (!CACHE[id]) { pending = true; if (!SUG_FETCH.has(id)) { SUG_FETCH.add(id); partido(id).then(repintarCombi).catch(() => {}); } }
+    loadSims(id); if (SIMS[id] === "loading") pending = true;
+  });
+  const gp = {};
+  Object.entries(G).forEach(([id, is]) => { gp[id] = probGrupo(is.map(i => v[i])).p; });
+  const p0 = Object.values(gp).reduce((t, x) => t * x, 1), d0 = cuotaComb(v), taken = new Set(v.map(k => k.key));
+  const list = [], clash = [];
+  ids.forEach(id => {
+    const d = CACHE[id], S = SIMS[id];
+    if (!d || !S || S === "loading") return;
+    const is = G[id], legs = is.map(i => v[i]), worst = {};
+    for (let a = 0; a < legs.length; a++) for (let b = a + 1; b < legs.length; b++) {
+      const f = simJoint([legs[a], legs[b]], S);
+      if (f != null && f < SUG_CLASH) {
+        clash.push({a: pickTxt(legs[a]), b: pickTxt(legs[b]), f});
+        [[is[a], legs[b]], [is[b], legs[a]]].forEach(([i, o]) => { if (!(i in worst) || f < worst[i].f) worst[i] = {f, con: o}; });
+      }
+    }
+    const pool = sugPool(d);
+    is.forEach((i, ix) => {
+      const l = v[i], otras = legs.filter((_, j) => j !== ix), resto = p0 / gp[id];
+      let keep = null, safe = null;
+      pool.forEach(c => {
+        if (taken.has(c.key) || otras.some(o => sugClash(o, c)) || !simLeg(c, S)) return;
+        const p1 = resto * probGrupo([...otras, c], S).p, d1 = d0 / l.cuota * c.cuota;
+        if (p1 <= p0 * (1 + SUG_MIN)) return;
+        const it = {i, c, p1, d1};
+        if (c.cuota >= l.cuota * SUG_KEEP) { if (!keep || p1 > keep.p1) keep = {...it, tipo: "keep"}; }
+        else if (l.tipo !== "resultado" && mercadoDe(c) === mercadoDe(l) && c.lado === l.lado && (l.lado === "over" ? c.linea < l.linea : c.linea > l.linea) && c.p >= l.p + SUG_SAFE) {
+          if (!safe || Math.abs(c.linea - l.linea) < Math.abs(safe.c.linea - l.linea)) safe = {...it, tipo: "safe"};
+        }
+      });
+      [keep, safe].forEach(s => {
+        if (!s) return;
+        let why = "";
+        if (worst[i]) why = `Tu pata va en contra de ${esc(pickTxt(worst[i].con))}: en las simulaciones salen juntas un ${pct(1 - worst[i].f)} menos que por separado. `;
+        let best = null;
+        otras.forEach(o => { const f = simJoint([o, s.c], S); if (f != null && (!best || f > best.f)) best = {f, o}; });
+        if (s.tipo === "safe") why += `Mismo mercado con una línea más fácil: la pata pasa de ${pct(l.p)} a ${pct(s.c.p)}.`;
+        else if (best && best.f >= SUG_HELP) why += `La nueva va de la mano con ${esc(pickTxt(best.o))}: juntas salen un ${pct(best.f - 1)} más que por separado.`;
+        else if (s.c.p > l.p) why += `La nueva es más probable por sí sola (${pct(s.c.p)} frente a ${pct(l.p)})${otras.length ? " y no choca con tus otras patas de este partido" : ""}.`;
+        else why += "Encaja mejor con tus otras patas de este partido.";
+        list.push({...s, why, conflicto: !!worst[i], gana: s.p1 / p0});
+      });
+    });
+  });
+  list.sort((a, b) => (b.conflicto - a.conflicto) || (b.gana - a.gana));
+  const per = {}, out = [];
+  list.forEach(s => { if (out.length < SUG_N && (per[s.i] || 0) < 2) { per[s.i] = (per[s.i] || 0) + 1; out.push(s); } });
+  const val = {pending, list: out, clash, p0, d0, n: ids.length};
+  SUG_MEMO = {key: st, val};
+  return val;
+}
+function sugHTML() {
+  const s = comboSuggest(), v = combi.get();
+  SUG_LAST = s;
+  const undo = SUG_UNDO ? `<p class="cb-note"><button type="button" class="linkb" data-sugundo>Deshacer el último cambio</button></p>` : "";
+  if (!s || !s.n) return undo;
+  const items = s.list.map((x, j) => `<li>
+      <div class="sg-t">Cambia <b>${esc(pickTxt(v[x.i]))}</b> por <b>${esc(pickTxt(x.c))}</b> <span class="num">@ ${x.c.cuota.toFixed(2)}${x.c.sugerida ? " ≈" : ""}</span></div>
+      <div class="sg-n num">Combinada ${pct(s.p0, 1)} → <b>${pct(x.p1, 1)}</b> · cuota ${s.d0.toFixed(2)} → ${x.d1.toFixed(2)}</div>
+      <div class="sg-w">${esc(x.c.game)} · ${x.why}</div>
+      <button type="button" class="btn ghost" data-sug="${j}">Cambiar</button></li>`).join("");
+  return `<section class="cb-sug" aria-label="Sugerencias para tu combinada"><h3>Sugerencias</h3>
+    ${s.clash.length ? `<p class="cb-note warn">Estas patas van en contra entre sí (en las simulaciones del partido salen juntas menos que por separado): ${s.clash.map(c => `${esc(c.a)} / ${esc(c.b)} (−${pct(1 - c.f)})`).join("; ")}.</p>` : ""}
+    ${items ? `<ol class="sg-list">${items}</ol><p class="cb-note">Cambios del mismo partido contados en sus simulaciones. ≈ = cuota estimada con el margen de una casa colombiana: confírmala en tu casa y escríbela en la pata.</p>`
+      : s.pending ? `<p class="cb-note">Buscando cambios que suban tu probabilidad…</p>`
+      : `<p class="cb-note">Tu combinada va bien armada: no encontramos un cambio que suba la probabilidad sin bajar mucho la cuota.</p>`}
+    ${undo}</section>`;
+}
+function sugBind(body) {
+  body.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => {
+    const x = SUG_LAST && SUG_LAST.list[+b.dataset.sug]; if (!x) return;
+    const v = combi.get(), viejo = v[x.i], nuevo = legDe(x.c);
+    if (!viejo || v.some(k => k.key === nuevo.key)) return;
+    v[x.i] = nuevo; SUG_UNDO = {key: nuevo.key, viejo};
+    combi.set(v); syncBotones(); repintarCombi();
+  });
+  body.querySelectorAll("[data-sugjump]").forEach(b => b.onclick = () => body.querySelector(".cb-sug")?.scrollIntoView({behavior: "smooth", block: "start"}));
+  body.querySelectorAll("[data-sugundo]").forEach(b => b.onclick = () => {
+    const u = SUG_UNDO; SUG_UNDO = null; if (!u) return;
+    const v = combi.get(), i = v.findIndex(k => k.key === u.key); if (i >= 0) v[i] = u.viejo;
+    combi.set(v); syncBotones(); repintarCombi();
+  });
+}
+function notaMismo(v) {   // patas del mismo partido: cómo se contaron
+  return infoComb(v).map(x => x.f != null ? `Patas de ${esc(x.game)} contadas juntas en las simulaciones del partido: ${x.f >= 1.02 ? `se ayudan entre sí, ${pct(x.f - 1)} más probable que multiplicarlas` : x.f <= .98 ? `se estorban, ${pct(1 - x.f)} menos probable que multiplicarlas` : "casi independientes"} (${pct(x.p, 1)} frente a ${pct(x.indep, 1)}).${x.f >= 1.02 ? " La casa suele pagar menos por una combinada así: compara su cuota con la cuota justa." : ""}`
+    : x.loading ? `Contando las patas de ${esc(x.game)} en las simulaciones del partido…`
+    : `<b>Ojo:</b> patas de ${esc(x.game)} sin simulaciones publicadas para contarlas juntas: se multiplican como si fueran independientes (la probabilidad real puede ser más alta si van en la misma dirección, o más baja si se contradicen).`).join(" ");
+}
 function pieCombi() {
   const v = combi.get(), foot = $("#cb-foot");
   if (!v.length) { foot.hidden = true; foot.innerHTML = ""; return; }
@@ -2204,7 +2408,7 @@ function pieCombi() {
   foot.innerHTML = `<div class="tiles"><div class="tile"><span>Cuota combinada</span><b>${q.toFixed(2)}</b></div>
       <div class="tile"><span>Probabilidad</span><b>${pct(p, 1)}</b><div class="meter"><i class="${p >= .5 ? "hi" : ""}" style="width:${Math.round(p * 100)}%"></i></div></div>
       <div class="tile"><span>EV</span><b class="${ev > 0 ? "pos" : "neg"}">${ev > 0 ? "+" : ""}${(ev * 100).toFixed(1)}%</b></div><div class="tile"><span>Cuota justa</span><b>${fair(p)}</b></div></div>
-    <p class="cb-note ${mismo ? "warn" : ""}">${v.length < 2 ? "Con una sola pata es un pick simple. Suma otra con <b>+</b> en cualquier partido." : mismo ? "<b>Ojo:</b> hay patas del mismo partido; no son independientes y la probabilidad real puede ser distinta (más alta si van en la misma dirección, más baja si se contradicen)." : "Patas de partidos distintos: la probabilidad es el producto de cada una (independientes)."} EV = probabilidad × cuota − 1: verde si a la larga gana.</p>
+    <p class="cb-note ${mismo ? "warn" : ""}">${v.length < 2 ? "Con una sola pata es un pick simple. Suma otra con <b>+</b> en cualquier partido." : mismo ? notaMismo(v) : "Patas de partidos distintos: la probabilidad es el producto de cada una (independientes)."} EV = probabilidad × cuota − 1: verde si a la larga gana.</p>
     <label class="cb-stake">Apuesta <input id="cb-stake" type="number" min="0" step="1000" inputmode="decimal" placeholder="ej. 10000" value="${st || ""}"></label>
     <p class="cb-note" id="cb-pay">${st ? `Si aciertas cobras <b>${Math.round(st * q).toLocaleString("es-CO")}</b> (ganancia ${Math.round(st * (q - 1)).toLocaleString("es-CO")}).` : "Escribe cuánto apuestas para ver cuánto cobrarías."}</p>
     <div class="cb-act"><button type="button" class="btn" id="cb-save">Guardar en Mis picks</button><button type="button" class="btn ghost" id="cb-clear">Vaciar</button></div>`;
@@ -2228,10 +2432,11 @@ function pintarCombi() {
   if ($("#combo-panel").hidden) return;
   if (MK_OPEN) { pintarMk(); return; }
   $("#cb-body").innerHTML = n ? `<ul class="cb-legs">${v.map(k => `<li>
-      <div class="cb-l"><span class="lg">${ic(k.stat)}${esc(pickTxt(k))}</span><span class="sub">${esc(k.game)} · ${esc(fecha(k.fecha))}${k.sin_cuota ? " · línea del modelo: cuota justa, pon la de tu casa" : k.error_cuota ? " · error de cuota" : k.creado ? " · creado por ti" : " · pick del modelo"}</span>
+      <div class="cb-l"><span class="lg">${ic(k.stat)}${esc(pickTxt(k))}</span><span class="sub">${esc(k.game)} · ${esc(fecha(k.fecha))}${k.sin_cuota ? " · línea del modelo: cuota justa, pon la de tu casa" : k.sugerida ? " · sugerida: cuota ≈ estimada, pon la de tu casa" : k.error_cuota ? " · error de cuota" : k.creado ? " · creado por ti" : " · pick del modelo"}</span>
         ${k.sin_cuota ? `<span class="seg sm" style="margin-top:4px"><button type="button" data-lado="over" data-k="${esc(k.key)}" aria-pressed="${k.lado === "over"}">Más de</button><button type="button" data-lado="under" data-k="${esc(k.key)}" aria-pressed="${k.lado === "under"}">Menos de</button></span>` : ""}</div>
       <div class="cb-r"><label>cuota <input type="text" inputmode="decimal" class="cb-q" data-k="${esc(k.key)}" value="${(+k.cuota).toFixed(2)}" aria-label="Cuota de tu casa"></label><span>prob. <b>${pct(k.p)}</b></span></div>
-      <button type="button" class="cb-x" data-cbx="${esc(k.key)}" aria-label="Quitar de la combinada">✕</button></li>`).join("")}</ul>`
+      <button type="button" class="cb-x" data-cbx="${esc(k.key)}" aria-label="Quitar de la combinada">✕</button></li>`).join("")}</ul>${(() => {
+      const sg = comboSuggest(); return sg && sg.list.length ? `<p class="cb-note" style="margin-top:8px"><button type="button" class="linkb" data-sugjump>${sg.list.length === 1 ? "1 cambio sugerido" : sg.list.length + " cambios sugeridos"} para subir tu probabilidad hasta ${pct(Math.max(...sg.list.map(x => x.p1)), 1)}</button></p>` : ""; })()}${sugHTML()}`
     : `<div class="cb-empty"><b style="color:var(--ink)">Tu combinada está vacía.</b><ol>
         <li>En <b>Picks de la jornada</b> o en la pestaña <b>Picks</b> de un partido toca <span class="cmb demo"><span class="pl">+</span>Combinada</span>.</li>
         <li>En un jugador (Alineaciones o Jugadores) o en las <b>Líneas de equipo</b> toca <span class="addc demo" style="cursor:default">+</span> en la línea que quieras.</li>
@@ -2242,6 +2447,7 @@ function pintarCombi() {
   $("#cb-body").querySelectorAll("[data-lado]").forEach(b => b.onclick = () => { const lado = b.dataset.lado;
     combi.set(combi.get().map(x => x.key === b.dataset.k ? {...x, lado, p: lado === "over" ? x.p_over : 1 - x.p_over, cuota: +(1 / (lado === "over" ? x.p_over : 1 - x.p_over)).toFixed(2)} : x)); pintarCombi(); });
   $("#cb-body").querySelectorAll("[data-cbx]").forEach(b => b.onclick = () => { combi.set(combi.get().filter(x => x.key !== b.dataset.cbx)); syncBotones(); pintarCombi(); });
+  sugBind($("#cb-body"));
   pieCombi();
 }
 function abrirCombi(abrir) {
