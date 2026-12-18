@@ -23,7 +23,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
 from comun import mercado as MK  # noqa: E402
-from futbol import sims_web  # noqa: E402
+from futbol import lectura, parecidos, sims_web  # noqa: E402
 from futbol.modelo import base, contexto, fuerza, fuerza_mercado, jugadores, mercados, simular  # noqa: E402
 from futbol.modelo import params as P  # noqa: E402
 from futbol.datos import betano_props  # noqa: E402
@@ -114,6 +114,7 @@ def predecir(liga, partido, historico, sims):
     if P.MARGEN_UN_LADO:   # escaleras de Betano: solo para jugadores sin cuota a dos lados (Kambi / The Odds API)
         partido = {**partido, "props": {**betano_props.props_para(L, V), **(partido.get("props") or {})}}
     res["picks"] = picks(res, partido, sim, eqs)
+    res["parecidos"] = parecidos.calcular(db, L, V, cfg["temporada"])
     _SIMS_WEB[res["id"]] = (sim, eqs)   # para sims_web.exportar (Mi combinada en la web)
     res["ult_cols"] = list(ULT_COLS)
     _recientes_jugadores(res, historico, m["fecha"])
@@ -442,6 +443,7 @@ def main():
             mk = extracto.get("mercados") or {}
             res["cuotas_casa"] = {"casa": extracto.get("casa"), "capturado": extracto.get("capturado"),
                                   "1x2": mk.get("Resultado del partido"), "ambos": mk.get("Ambos equipos anotan")}
+        res["lectura"] = lectura.para(a.liga, res)
         with open(os.path.join(outdir, res["id"] + ".json"), "w", encoding="utf-8") as fh:
             json.dump(res, fh, ensure_ascii=False, separators=(",", ":"))
         sims_web.exportar(*_SIMS_WEB.pop(res["id"]), res, outdir)

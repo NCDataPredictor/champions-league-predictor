@@ -610,6 +610,20 @@ dialog.sheet::backdrop { background: rgba(5, 6, 25, .55); backdrop-filter: blur(
 .btn.ghost { background: none; color: var(--accent); border-color: var(--line) }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .cb-note { margin: 0; font-size: 12px; color: var(--muted) } .cb-note.warn { color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 7px 9px }
+.lec .lec-t { margin: 2px 0 8px; font: 600 16px/1.35 var(--body) }
+.lec-eq { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.45 }
+.lec-eq .who { display: inline-flex; vertical-align: -3px; margin-right: 4px }
+.lec-d { margin: 0 0 10px; font-size: 14px; line-height: 1.5 }
+.lec-ln { list-style: none; margin: 4px 0 6px; padding: 0 }
+.lec-ln li { display: grid; grid-template-columns: minmax(0, 1fr) 46px 46px 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px }
+.lec-ln li:last-child { border-bottom: 0 } .lec-ln .sub { display: block; font-size: 12px; color: var(--muted) }
+.lec-ln .lp { text-align: right; font-weight: 600 } .lec-ln .lp.hi { color: var(--good) } .lec-ln .n { text-align: right; color: var(--muted); font-size: 12.5px }
+.lec-par { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.lec-par > ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 13.5px }
+.lec-par .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px } .lec-par .vs { opacity: .85 }
+details.lec-par > summary { cursor: pointer; list-style-position: inside }
+.lec-par details summary { cursor: pointer; font-size: 12.5px; color: var(--accent); margin-top: 3px }
+.lec-ps { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--muted) } .lec-ps li { padding: 2px 0 }
 .cb-sug { margin: 12px 0 4px; padding-top: 10px; border-top: 1px solid var(--line) }
 .cb-sug h3 { margin: 0 0 4px; font: 600 15px var(--body) }
 .sg-list { list-style: none; margin: 6px 0 8px; padding: 0 }
@@ -1297,11 +1311,51 @@ function pintar(d) {
   f(d, $("#tab"));
 }
 
+/* -- Cómo se jugaría (18-dic, pedido de Nicolas): lectura corta que mezcla los datos con cómo juega cada equipo --
+   d.lectura (futbol/lectura.py): título, cómo juega cada uno, cómo se desarrollaría y las líneas que favorece, con la
+   probabilidad del modelo de esta corrida. d.parecidos (futbol/parecidos.py): cómo le fue a cada equipo esta temporada
+   contra rivales de estilo parecido al de hoy (sirve cuando no se han enfrentado). */
+function lecLinea(d, x) {
+  const L = d.match.local, V = d.match.visitante;
+  const o = {id: d.id, game: L + "–" + V, fecha: d.match.fecha, tipo: x.tipo, jugador: x.jugador, equipo: x.equipo || x.jugador, stat: x.stat, lado: x.lado, linea: x.linea, p: x.p, cuota: +(1 / x.p).toFixed(2)};
+  if (x.tipo === "resultado") { o.jugador = "partido"; delete o.equipo; delete o.linea; o.creado = true; o.key = pickKey(o); }
+  else { o.sin_cuota = true; o.p_over = x.lado === "over" ? x.p : 1 - x.p; o.key = pickKey({...o, lado: "linea"}); }
+  const enJuego = porJugar().some(p => p.id === d.id);
+  return `<li><span class="lt">${esc(pickTxt(o))}${x.por ? `<span class="sub">${esc(x.por)}</span>` : ""}</span><span class="num lp ${x.p >= .55 ? "hi" : ""}">${pct(x.p)}</span><span class="num n">${fair(x.p)}</span>${enJuego ? `<button type="button" class="addc" data-cmb="${reg(o)}" aria-pressed="false" aria-label="Añadir a Mi combinada" title="Añadir a Mi combinada">+</button>` : "<span></span>"}</li>`;
+}
+function parecidosHTML(d) {
+  const P = d.parecidos; if (!P) return "";
+  const n1 = x => String(x).replace(".", ","), fila = t => { const x = P[t]; if (!x || !x.resumen) return "";
+    const r = x.resumen, s = x.temporada || {}, raro = x.parecidos.length && x.parecidos[0].dist > 3;
+    return `<li><div class="who" style="gap:6px">${crest(t, 18)}<b>${esc(tname(t))}</b> contra rivales como ${esc(tname(x.rival_hoy))}: <span class="num">${r.g}G ${r.e}E ${r.p}P</span></div>
+      <div class="sub">${x.parecidos.map(p => esc(tname(p.eq))).join(", ")}${raro ? ` (el estilo de ${esc(tname(x.rival_hoy))} es poco común: son los más cercanos)` : ""}</div>
+      <div class="sub num">${n1(r.goles)} goles · ambos marcan ${pct(r.ambos)} · ${n1(r.corners)} córners · ${n1(r.tarjetas)} tarjetas · remates ${n1(r.remates)}–${n1(r.remates_rival)}${s.n ? ` <span class="vs">(en toda la temporada: ${n1(s.goles)} goles, ambos ${pct(s.ambos)}, ${n1(s.corners)} córners)</span>` : ""}</div>
+      <details><summary>Ver partidos</summary><ul class="lec-ps">${x.partidos.map(f => `<li class="num">${esc(f.fecha.slice(5).split("-").reverse().join("/"))} · ${f.local ? "vs" : "en"} ${esc(tname(f.rival))} · <b>${f.gf}-${f.gc}</b> · ${f.corners} córners · ${f.tarjetas} tarj.</li>`).join("")}</ul></details></li>`; };
+  const body = fila(d.match.local) + fila(d.match.visitante);
+  if (!body) return "";
+  return d.lectura ? `<details class="lec-par"><summary><span class="eyebrow">Contra rivales parecidos esta temporada</span></summary><ul>${body}</ul></details>`
+    : `<div class="lec-par"><span class="eyebrow">Contra rivales parecidos esta temporada</span><ul>${body}</ul></div>`;
+}
+function lecturaHTML(d) {
+  const x = d.lectura, par = parecidosHTML(d);
+  if (!x && !par) return "";
+  const L = d.match.local, V = d.match.visitante;
+  return `<div class="card lec reveal" style="margin-bottom:14px;--c1:${tcol(L)[1]};--c2:${tcol(V)[1]}">
+    <div class="toolbar"><h3>Cómo se jugaría</h3><span class="sub">${x ? "lectura del analista: cómo juegan + datos del modelo" : "cómo le fue a cada uno contra estilos parecidos"}</span></div>
+    ${x ? `${x.titulo ? `<p class="lec-t">${esc(x.titulo)}</p>` : ""}
+    <ul class="lec-eq">${[L, V].filter(t => (x.como_juegan || {})[t]).map(t => `<li><span class="who" style="gap:6px">${crest(t, 18)}<b>${esc(tname(t))}</b></span> ${esc(x.como_juegan[t])}</li>`).join("")}</ul>
+    ${x.desarrollo ? `<p class="lec-d">${esc(x.desarrollo)}</p>` : ""}
+    ${x.lineas && x.lineas.length ? `<div><span class="eyebrow">Lo que eso favorece</span><ul class="lec-ln">${x.lineas.map(l => lecLinea(d, l)).join("")}</ul></div>` : ""}` : ""}
+    ${par}
+    ${x ? `<p class="note">Probabilidades del modelo en esta corrida y cuota justa; <b>+</b> la suma a Mi combinada. Lectura escrita el ${esc(fecha(x.escrita))} con la prensa de la semana${x.fuentes && x.fuentes.length ? ` (${x.fuentes.map(f => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a>`).join(", ")})` : ""}: no es un consejo de apuesta.</p>` : ""}
+  </div>`;
+}
+
 /* -- Resumen -- */
 function resumen(d, el) {
   const m = d.match, L = m.local, V = m.visitante, pa = d.partido;
   const overRow = (o) => o.map(([l, p]) => `<tr><td>Más de ${String(l).replace(".", ",")}</td><td class="p ${p >= .55 ? "hi" : ""}">${pct(p, 1)}</td><td class="n">${fair(p)}</td><td class="p">${pct(1 - p, 1)}</td><td class="n">${fair(1 - p)}</td></tr>`).join("");
-  el.innerHTML = `
+  el.innerHTML = `${lecturaHTML(d)}
   <div class="grid2">
     <div class="card stack">
       <h3>Resultado</h3>
