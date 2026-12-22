@@ -34,6 +34,10 @@ jobs:
       - name: Publicar
         env:
           HOOK: ${{ secrets.CF_DEPLOY_HOOK_NCDATA }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET || 'ncdata' }}
         run: |
           git config user.name "ncdata-bot"
           git config user.email "ncdata-bot@users.noreply.github.com"
@@ -42,5 +46,9 @@ jobs:
           git commit -m "Recuento de picks de la Champions ($(date -u +%Y-%m-%d))"
           git pull --rebase -X theirs origin main
           git push origin HEAD:main
-          # El push con el token de Actions no dispara el despliegue: se pide a Cloudflare aquí (como en jornada.yml).
-          if [ -n "$HOOK" ]; then if curl -fsS -X POST "$HOOK" > /dev/null; then echo "Redespliegue pedido."; else echo "::warning::El deploy hook de Cloudflare falló"; fi; fi
+          # La web lee los datos de R2: se suben aquí mismo, antes de los avisos (si R2 falla, la corrida termina en error).
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/publicar_datos.sh" https://raw.githubusercontent.com/NCDataPredictor/serieA-predictor/main/scripts/publicar_datos.sh
+          bash "$RUNNER_TEMP/publicar_datos.sh" champions
+          # Build de Cloudflare solo si cambió la web misma (el push con el token de Actions no dispara ncdata.yml).
+          if [ -n "$R2_ACCESS_KEY_ID" ] && git diff --quiet HEAD~1 HEAD -- docs ':(exclude)docs/champions/data'; then echo "Solo datos: no hace falta un build de Cloudflare.";
+          elif [ -n "$HOOK" ]; then if curl -fsS -X POST "$HOOK" > /dev/null; then echo "Redespliegue pedido."; else echo "::warning::El deploy hook de Cloudflare falló"; fi; fi

@@ -1,0 +1,37 @@
+# Sube docs/champions/data/ a R2 (22-dic): la web lee los datos de ahí y no hace falta un build de Cloudflare Pages por cada
+# corrida. La copia que trae cada build queda de respaldo. Jornada y Recuento ya los suben dentro de su corrida; esto
+# cubre los cambios que llegan a main por otro lado (un PR, el merge automático) y sirve para subirlos a mano.
+name: Datos a R2
+on:
+  push:
+    branches: [main]
+    paths: [docs/champions/data/**, .github/workflows/datos-r2.yml]
+  workflow_run:
+    workflows: ["Merge automático (rutinas)"]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: datos-r2
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Subir lo que cambió y comprobar el sitio
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET || 'ncdata' }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/publicar_datos.sh" https://raw.githubusercontent.com/NCDataPredictor/serieA-predictor/main/scripts/publicar_datos.sh
+          bash "$RUNNER_TEMP/publicar_datos.sh" champions --comprobar
