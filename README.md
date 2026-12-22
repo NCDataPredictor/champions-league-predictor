@@ -10,6 +10,10 @@ Web estática en `docs/` (Cloudflare Pages, carpeta de salida `docs`, sin paso d
 El contexto completo del proyecto (cómo se hizo la NBA, lecciones, plan de fútbol) está en
 [`futbol/CONTEXTO.md`](futbol/CONTEXTO.md).
 
+Datos en R2 (22-dic-2026): la web lee `/champions/data/*` del bucket `ncdata` de Cloudflare R2. Jornada y Recuento suben ahí lo
+que cambió (`scripts/publicar_datos.sh` de serieA-predictor) antes de los avisos y solo piden un build si cambió la web misma.
+Para subirlos a mano: acción "Datos a R2".
+
 ## Flujo
 
 ```
