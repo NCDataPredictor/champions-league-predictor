@@ -54,7 +54,7 @@ a { color: var(--accent) }
 <main class="wrap">
 <nav class="toc">
   <a href="#que-es">Qué es</a><a href="#jornada">La jornada</a><a href="#partido">Un partido</a><a href="#numeros">Probabilidad, cuota y EV</a>
-  <a href="#picks">Picks</a><a href="#errores">Errores de cuota</a><a href="#mis-picks">Mis picks y combinada</a><a href="#glosario">Glosario</a>
+  <a href="#picks">Picks</a><a href="#errores">Errores de cuota</a><a href="#sonadora">Soñadora</a><a href="#mis-picks">Mis picks y combinada</a><a href="#glosario">Glosario</a>
 </nav>
 
 <section id="que-es"><h2><span class="n">1</span>Qué es</h2>
@@ -130,7 +130,20 @@ a { color: var(--accent) }
 <p class="muted">Una casa a veces sabe algo que no vemos (una baja de última hora, un cambio de sistema). Revisa la alineación antes de apostar.</p>
 </section>
 
-<section id="mis-picks"><h2><span class="n">7</span>Mis picks y Mi combinada</h2>
+<section id="sonadora"><h2><span class="n">7</span>La soñadora por partido</h2>
+<p>Partido a partido, la página busca 1 o 2 líneas (de equipo, del total del partido o de un jugador, Más o Menos) que la casa ofrece
+<b>lejos de lo que proyecta el modelo</b> y también del promedio de los partidos recientes. Si hay mucho valor salen 3; si la
+proyección casi iguala las líneas, ese partido se salta. Solo se usan cuotas reales, entre 1,20 y 1,60.</p>
+<div class="ej">Ejemplo: el modelo proyecta 6,7 remates a puerta de Napoli, venía promediando 6,3 y la casa paga 1,25 por Más de 3,5.</div>
+<ul>
+  <li><b>★ Combinada del día:</b> el mejor pick de cada partido, hasta 5.</li>
+  <li><b>Todos juntos:</b> la cuota de unir todos los picks del día. Paga más, pero casi nunca entra.</li>
+</ul>
+<p>Se actualiza con las cuotas nuevas hasta que empieza el primer partido del día; ahí queda congelada. Abajo está su <b>Seguimiento</b>.</p>
+<p class="muted">En la prueba con 128 partidos ya jugados de las tres ligas pasaron 77 de cada 100 picks. A esas cuotas eso es empatar con la casa, no ganarle: es para jugar con poco.</p>
+</section>
+
+<section id="mis-picks"><h2><span class="n">8</span>Mis picks y Mi combinada</h2>
 <ul>
   <li>Toca <b>+</b> en cualquier pick para guardarlo. Se guarda en este navegador (no hace falta cuenta); el contador verde del menú dice cuántos tienes.</li>
   <li>En <b>Mis picks</b> se liquidan solos cuando el partido termina y entra al histórico: <b>ganado / perdido</b>, el valor real y las unidades (apuesta de 1 unidad por pick).</li>
@@ -140,7 +153,7 @@ a { color: var(--accent) }
 <p class="muted">Si borras los datos del navegador o cambias de dispositivo, Mis picks empieza vacío.</p>
 </section>
 
-<section id="glosario"><h2><span class="n">8</span>Glosario</h2>
+<section id="glosario"><h2><span class="n">9</span>Glosario</h2>
 <dl>
   <dt>p10–p90</dt><dd>Rango habitual: 8 de cada 10 simulaciones caen entre esos dos valores.</dd>
   <dt>Tramo</dt><dd>Bloque de 15 minutos (0-15', 16-30', 31-45+', 46-60', 61-75', 76-90+').</dd>

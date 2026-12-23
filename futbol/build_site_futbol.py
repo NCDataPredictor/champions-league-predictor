@@ -224,7 +224,8 @@ def _candidato_equipo(out, base, p_over, media_mod, valores, c_over, c_under, to
         lejos = prom is not None and ((lado == "over" and prom >= linea * (1 + ERR_DIST)) or (lado == "under" and prom <= linea * (1 - ERR_DIST)))
         error = bool(n >= 6 and hits / n >= ERR_MIN_HIST and pc <= ERR_MAX_CASA and lejos and p_mod >= 0.5)
         if todas is not None and a_favor:
-            todas.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p": round(p, 3), "ev": round(e, 3)})
+            todas.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p": round(p, 3), "ev": round(e, 3),
+                          "media": round(media_mod, 2), "prom": round(prom, 2) if prom is not None else None})
         if error or (a_favor and p >= P.MIN_P and e >= P.VALUE_EV):
             out.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p_casa": round(pc, 3),
                         "p_hist": round(p_hist, 3) if p_hist is not None else None, "aciertos": hits, "n_hist": n,
@@ -232,7 +233,7 @@ def _candidato_equipo(out, base, p_over, media_mod, valores, c_over, c_under, to
                         "p": round(p, 3), "ev": round(e, 3), "error_cuota": error, "puntaje": round(e * p + (0.05 if error else 0), 4)})
 
 
-def _candidato(out, base, p_over, c_over, c_under, todas=None):
+def _candidato(out, base, p_over, media, c_over, c_under, todas=None):
     """Añade los lados que pasan los filtros: mezcla con la casa (MKT_W), p ≥ MIN_P, EV ≥ VALUE_EV."""
     p_casa = MK.sin_margen([c_over, c_under]) if c_over and c_under else None
     lados = (("over", p_over, c_over, p_casa[0]), ("under", 1 - p_over, c_under, p_casa[1])) if p_casa else ()
@@ -246,7 +247,8 @@ def _candidato(out, base, p_over, c_over, c_under, todas=None):
         p = MK.mezclar(p_mod, pc, P.MKT_W)
         e = MK.ev(p, cuota)
         if todas is not None and p_mod >= 0.5:
-            todas.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p": round(p, 3), "ev": round(e, 3)})
+            todas.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p": round(p, 3), "ev": round(e, 3),
+                          "media": round(media, 2)})
         if p >= P.MIN_P and e >= P.VALUE_EV:
             out.append({**base, "lado": lado, "cuota": cuota, "p_modelo": round(p_mod, 3), "p_casa": round(pc, 3),
                         "p": round(p, 3), "ev": round(e, 3)})
@@ -264,7 +266,7 @@ def picks(res, partido, sim, eqs):
     m = res["match"]
     L, V = m["local"], m["visitante"]
     out = []
-    todas = []   # todas las líneas con cuota de la casa y el modelo a favor (sin filtro de EV): para el soñador
+    todas = []   # todas las líneas con cuota de la casa y el modelo a favor (sin filtro de EV): para la soñadora
     # ---- jugadores
     idx = {}
     for t_i, t in enumerate((L, V)):
@@ -307,7 +309,7 @@ def picks(res, partido, sim, eqs):
                 if v.size == 0:
                     continue
                 _candidato(out, {"tipo": "jugador", "jugador": nombre, "equipo": t, "stat": stat, "linea": linea,
-                                 "suplente_oro": oro}, float((v > linea).mean()), c_over, c_under, todas)
+                                 "suplente_oro": oro}, float((v > linea).mean()), float(v.mean()), c_over, c_under, todas)
     # ---- equipo y partido: modelo + cumplimiento histórico + cuota (picks de valor y errores de cuota)
     eq_out = []
     for c in (partido.get("cuotas") or {}).get("equipo") or []:
@@ -332,8 +334,8 @@ def picks(res, partido, sim, eqs):
         if k not in mejor or x["puntaje"] > mejor[k]["puntaje"]:
             mejor[k] = x
     out.extend(mejor.values())
-    res["lineas_casa"] = sorted((x for x in todas if x["p"] >= sonador.P_MIN and sonador.CUOTA[0] <= x["cuota"] <= sonador.CUOTA[1]),
-                                key=lambda x: -x["p"])[:60]
+    res["lineas_casa"] = sorted((x for x in todas if x["p"] >= sonador.P_MIN and sonador.CUOTA_GUARDAR[0] <= x["cuota"] <= sonador.CUOTA_GUARDAR[1]),
+                                key=lambda x: -x["p"])[:80]
     out.sort(key=lambda x: -(x.get("puntaje") or x["ev"] * x["p"]))
     por_j = {}
     final = []
