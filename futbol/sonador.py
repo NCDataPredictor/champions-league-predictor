@@ -1,4 +1,4 @@
-"""Soñadora por partido: partido a partido, 1 o 2 líneas que la casa ofrece muy por debajo (o muy por encima, si es
+"""Soñadora por partido: partido a partido, las líneas que la casa ofrece muy por debajo (o muy por encima, si es
 "Menos de") de lo que proyecta el modelo, y con ellas la combinada del día.
 
 Pedido de Nicolas (23-dic-2026), igual que en la NBA. Reemplaza al parlay soñador del 24-nov (cuota total 50-200, muchas
@@ -8,13 +8,12 @@ Reglas (margen = distancia entre la proyección y la línea, a favor del pick, e
   - solo cuotas REALES de la casa, entre CUOTA[0] y CUOTA[1], y sin perder demasiado valor (EV ≥ EV_MIN);
   - equipo y total: el margen debe ser ≥ MARGEN con la media del modelo Y con el promedio de los partidos recientes de los
     dos equipos; cuenta el menor de los dos;
-  - jugador: como mucho 1 por partido, casi seguro titular (≥ MIN_TITULAR) y con P_JUGADOR según el modelo. Van más
+  - jugador: casi seguro titular (≥ MIN_TITULAR) y con P_JUGADOR según el modelo. Van más
     exigentes porque en la prueba las props de jugador pierden contra la casa;
-  - hasta 2 por partido (con más de MUCHOS partidos ese día, el 2.º solo si su margen es ≥ FUERTE); un 3.º si hay mucho
-    valor (≥ EXTRA). Nunca dos de la misma estadística: serían casi la misma apuesta. Si la proyección casi iguala las
-    líneas, el partido se salta;
-  - combinada del día (`patas`): el mejor pick de cada partido, los PATAS de más margen; hacen falta 2 partidos. El resto
-    de los picks va en `resto`, y `todas` es la cuota de juntarlos todos.
+  - sin tope por partido (Nicolas, 23-dic: "no debes restringirte a solo una o solo dos o solo tres por partido"): entran
+    todas las líneas con valor claro, y el partido sin ninguna no se incluye. Nunca dos de la misma estadística en un
+    partido: serían casi la misma apuesta;
+  - combinada del día (`patas`): todas esas líneas; hacen falta 2. Si solo hay una, va en `resto`.
 Se rehace en cada corrida hasta que empieza el primer partido del día; ahí queda congelada con lo publicado antes.
 """
 import json
@@ -25,13 +24,9 @@ from datetime import datetime, timezone
 ESTILO = "proyeccion"
 P_MIN = 0.60                 # líneas que se guardan en el JSON de cada partido (`lineas_casa`)
 CUOTA_GUARDAR = (1.15, 3.0)
-CUOTA = (1.20, 1.60)
-EV_MIN = -0.05
-MARGEN = 0.50
-FUERTE = 0.80
-EXTRA = 1.20
-MUCHOS = 8
-PATAS = 5
+CUOTA = (1.15, 1.60)
+EV_MIN = -0.03
+MARGEN = 1.00
 MIN_TITULAR = 0.75           # la prob. de una prop es "si juega"
 P_JUGADOR = 0.80
 
@@ -51,8 +46,8 @@ def margen(x):
     return None if h is None else min(m, h)
 
 
-def del_partido(lineas, titular, n_partidos):
-    """Los picks de un partido, de mayor a menor margen (0 a 3)."""
+def del_partido(lineas, titular):
+    """Las líneas del partido con valor claro, de mayor a menor margen (puede no haber ninguna)."""
     cands = []
     for x in lineas:
         m = margen(x)
@@ -62,19 +57,10 @@ def del_partido(lineas, titular, n_partidos):
             continue
         cands.append({**x, "margen": round(m, 2)})
     cands.sort(key=lambda x: (-x["margen"], -x["p"]))
-    out, stats, jug = [], set(), 0
+    por_stat = {}
     for x in cands:
-        minimo = (MARGEN, FUERTE if n_partidos > MUCHOS else MARGEN, EXTRA)[len(out)]
-        if x["margen"] < minimo:
-            break
-        if x["stat"] in stats or (x["tipo"] == "jugador" and jug):
-            continue
-        out.append(x)
-        stats.add(x["stat"])
-        jug += x["tipo"] == "jugador"
-        if len(out) == 3:
-            break
-    return out
+        por_stat.setdefault(x["stat"], x)
+    return list(por_stat.values())
 
 
 def _juntar(ks):
@@ -86,19 +72,18 @@ def armar(partidos):
     """partidos: [{id, game, fecha, hora, lineas, titular, cuotas}] de un mismo día. Devuelve la soñadora o None."""
     por_partido, saltados = [], []
     for g in partidos:
-        ks = del_partido(g["lineas"], g["titular"], len(partidos))
+        ks = del_partido(g["lineas"], g["titular"])
         if ks:
             por_partido.append([{**k, **{c: g[c] for c in ("id", "game", "fecha", "hora")}} for k in ks])
         else:
             saltados.append({"id": g["id"], "game": g["game"], "por": "margen" if g["cuotas"] else "cuotas"})
     if not por_partido:
         return None
-    mejores = sorted((ks[0] for ks in por_partido), key=lambda k: -k["margen"])[:PATAS]
-    patas = mejores if len(mejores) >= 2 else []
-    resto = [k for ks in por_partido for k in ks if not any(k is x for x in patas)]
+    todas = [k for ks in por_partido for k in ks]
+    patas, resto = (todas, []) if len(todas) >= 2 else ([], todas)
     orden = lambda ks: sorted(ks, key=lambda k: (k.get("hora") or "", k["game"], -k["margen"]))  # noqa: E731
     return {"estilo": ESTILO, **_juntar(patas), "patas": orden(patas), "resto": orden(resto),
-            "todas": _juntar(patas + resto), "saltados": saltados}
+            "todas": _juntar(todas), "saltados": saltados}
 
 
 def armar_jornada(outdir, lista, previos):

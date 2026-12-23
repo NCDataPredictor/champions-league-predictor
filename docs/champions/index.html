@@ -662,6 +662,15 @@ main { padding-bottom: 96px }
 .sn-past { padding: 10px 14px; margin-top: 8px } .sn-past summary { cursor: pointer; display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .sn-past summary .tag { margin-left: auto } .sn-past[open] summary { margin-bottom: 10px }
 /* en el celular el botón queda en solo el +, para que el pick quepa */
 @media (max-width: 520px) { .sn-legs .cmb .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
+/* soñadora larga en el celular (más de SN_LARGA líneas, pedido de Nicolas, 23-dic): los partidos van en columnas de alto
+   parecido que se deslizan a los lados; las cortas y el computador quedan igual */
+.sn-col { display: contents } .sn-hint { display: none }
+@media (max-width: 640px) {
+  .sn-games.larga { grid-auto-flow: column; grid-auto-columns: 86%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; align-items: start; padding-bottom: 4px }
+  .sn-games.larga::-webkit-scrollbar { display: none }
+  .sn-games.larga > .sn-col { display: grid; gap: 10px; align-content: start; min-width: 0; scroll-snap-align: start }
+  .sn-hint { display: block; margin: 0 0 6px }
+}
 @media (min-width: 900px) { .sn-top, .sn-games { grid-template-columns: 1fr 1fr; align-items: start } }
 /* Crea tu pick (dentro de Mi combinada) */
 .mk { display: grid; gap: 10px; padding: 8px 0 }
@@ -2578,8 +2587,8 @@ function resultadosHTML(jugados) {
 }
 
 /* ---------- Soñadora por partido (23-dic, pedido de Nicolas; build: futbol/sonador.py) ----------
-   Partido a partido, 1 o 2 líneas que la casa ofrece lejos de lo que proyecta el modelo; las mejores de cada partido
-   forman la combinada del día. Cada pick se toca y abre el mismo gráfico de "Se cumplió" de los picks, con botón a la ficha
+   Partido a partido, todas las líneas con valor claro (la casa las ofrece lejos de lo que proyecta el modelo), sin
+   número fijo; juntas forman la combinada del día. Cada pick se toca y abre el mismo gráfico de "Se cumplió" de los picks, con botón a la ficha
    del jugador; los datos del partido se cargan al tocar. */
 const snLeg = k => `<button type="button" class="sn-b" data-snleg="${reg(k)}" title="Ver sus últimos partidos">${ic(k.stat)}<span>${esc(pickTxt(k))}</span><span class="sn-i" aria-hidden="true">${ICO_BARS}</span></button>`;
 document.addEventListener("click", async e => {
@@ -2600,13 +2609,22 @@ document.addEventListener("click", async e => {
 const snSg = u => (u >= 0 ? "+" : "") + (+u).toFixed(2) + " u";
 const snRes = k => k.estado === "ganado" ? `<span class="tag ok">✓ ${esc(k.real)}</span>` : k.estado === "perdido" ? `<span class="tag hot">✗ ${esc(k.real)}</span>` : `<span class="tag">${k.estado === "nulo" ? "no jugó" : "pendiente"}</span>`;
 const snEst = e => `<span class="tag ${e === "ganada" ? "ok" : e === "perdida" ? "hot" : ""}">${esc(e)}</span>`;
+const SN_LARGA = 6;
+function snColumnas(juegos) {   // reparte los partidos, en orden, en columnas de alto parecido (cada una, máx. unas 4 líneas)
+  const alto = g => g[1].length + 0.5, max = Math.max(4.5, ...juegos.map(alto)), cols = [];
+  let suma = Infinity;
+  juegos.forEach(g => { if (suma + alto(g) > max) { cols.push([]); suma = 0; } cols[cols.length - 1].push(g); suma += alto(g); });
+  return cols;
+}
 function snDia(s) {   // picks del día agrupados por partido; ★ = va en la combinada del día
   const ks = [...s.patas.map(k => ({...k, estrella: true})), ...(s.resto || [])].map(k => ({...k, key: pickKey(k)})), por = new Map();
   ks.forEach(k => por.set(k.id, [...(por.get(k.id) || []), k]));
-  return `<div class="sn-games">${[...por].sort((a, b) => (a[1][0].hora || "").localeCompare(b[1][0].hora || "")).map(([id, xs]) => `<div class="sn-game"><h4><a href="#${esc(id)}">${esc(xs[0].game)}</a>${xs[0].hora ? ` <span class="sub">${esc(xs[0].hora)}</span>` : ""}</h4>
+  const juegos = [...por].sort((a, b) => (a[1][0].hora || "").localeCompare(b[1][0].hora || "")), juego = ([id, xs]) => `<div class="sn-game"><h4><a href="#${esc(id)}">${esc(xs[0].game)}</a>${xs[0].hora ? ` <span class="sub">${esc(xs[0].hora)}</span>` : ""}</h4>
     <ul class="sn-legs">${xs.map(k => `<li><span>${k.estrella && s.estilo ? `<span class="sn-st" role="img" aria-label="En la combinada del día">★</span>` : ""}${snLeg(k)}
       ${k.media != null ? `<span class="sub"><b>Proyección ${f1(k.media)}</b>${k.prom != null ? ` · promedio reciente ${f1(k.prom)}` : ""}</span>` : ""}</span>
-      <span class="q">${(+k.cuota).toFixed(2)}<span class="sub">prob. ${pct(k.p)}</span></span>${k.estado ? snRes(k) : btnCmb(reg(k))}</li>`).join("")}</ul></div>`).join("")}</div>`;
+      <span class="q">${(+k.cuota).toFixed(2)}<span class="sub">prob. ${pct(k.p)}</span></span>${k.estado ? snRes(k) : btnCmb(reg(k))}</li>`).join("")}</ul></div>`;
+  if (ks.length <= SN_LARGA) return `<div class="sn-games">${juegos.map(juego).join("")}</div>`;
+  return `<div class="sub sn-hint">Desliza → ${ks.length} líneas</div><div class="sn-games larga">${snColumnas(juegos).map(c => `<div class="sn-col">${c.map(juego).join("")}</div>`).join("")}</div>`;
 }
 function snSeguimiento() {
   const H = ((RC && RC.sonador) || []).filter(s => s.estilo); if (!H.length) return "";
@@ -2618,15 +2636,15 @@ function snSeguimiento() {
 }
 function sonadoraHTML() {
   const S = IDX.sonador || {}, hechas = new Set(((RC && RC.sonador) || []).map(x => x.fecha)), dias = Object.keys(S).filter(f => !hechas.has(f)).sort();
-  const reglas = `Partido a partido, 1 o 2 líneas de equipo, del total o de jugador (Más o Menos) que la casa ofrece lejos de lo que proyecta el modelo y del promedio reciente. Si casi coinciden, el partido se salta. Solo con cuota real, entre 1.20 y 1.60. Se actualiza hasta que empieza el primer partido del día y ahí queda congelada. En la prueba con 128 partidos ya jugados de las tres ligas pasaron 77 de cada 100 picks, y a esas cuotas eso es empatar con la casa.`;
+  const reglas = `Partido a partido, las líneas de equipo, del total o de jugador (Más o Menos) que la casa ofrece lejos de lo que proyecta el modelo y del promedio reciente. Sin número fijo: entran todas las que tienen valor claro, y el partido sin ninguna no se incluye. Solo con cuota real, entre 1.15 y 1.60. Se actualiza hasta que empieza el primer partido del día y ahí queda congelada. En la prueba con 128 partidos ya jugados de las tres ligas pasaron 81 de cada 100 picks (a esas cuotas, casi empatar con la casa) y la combinada del día ganó 5 de 18.`;
   const suma = (t, sub, x, atr, main) => `<div class="card sn-sum${main ? " main" : ""}"><div><h3>${t}</h3><span class="sub">${sub}</span></div>
     <div class="sn-nums"><span><b>${x.cuota.toFixed(2)}</b><span class="sub">cuota</span></span><span><b>${pct(x.p, x.p < 0.1 ? 1 : 0)}</b><span class="sub">prob.</span></span></div><button type="button" class="btn" ${atr}>Pasarla a Mi combinada</button></div>`;
   const cuerpo = (dias.length ? dias.map(f => { const s = S[f], no = w => (s.saltados || []).filter(x => x.por === w).map(x => esc(x.game)).join(", ");
       return `<div class="sn-dia"><h3>${esc(fecha(f))}${s.congelado ? ' <span class="tag">congelada</span>' : ""}</h3>
-        <div class="sn-top">${s.patas.length ? suma("Combinada del día" + (s.estilo ? " ★" : ""), s.estilo ? "la mejor de cada partido, hasta 5" : `${s.n} patas`, s, `data-sn="${esc(f)}"`, true) : ""}
+        <div class="sn-top">${s.patas.length ? suma("Combinada del día" + (s.estilo ? " ★" : ""), s.estilo ? "todas las líneas con valor claro" : `${s.n} patas`, s, `data-sn="${esc(f)}"`, true) : ""}
           ${s.todas && s.patas.length && s.todas.n > s.n ? suma("Todos juntos", `${s.todas.n} picks: mucha cuota, casi nunca entra`, s.todas, `data-sn="${esc(f)}" data-snt="1"`) : ""}</div>
         ${snDia(s)}
-        ${s.estilo && !s.patas.length ? `<p class="note">Solo un partido tiene picks, así que este día no hay combinada.</p>` : ""}
+        ${s.estilo && !s.patas.length ? `<p class="note">Solo hay una línea con valor claro, así que este día no hay combinada.</p>` : ""}
         ${no("margen") ? `<p class="note">Sin valor (la proyección casi iguala las líneas): ${no("margen")}.</p>` : ""}
         ${no("cuotas") ? `<p class="note">Sin cuotas de la casa todavía: ${no("cuotas")}.</p>` : ""}</div>`; }).join("") + `<p class="note">Confirma cada cuota en tu casa: pudo moverse. Dos picks del mismo partido se pagan como "Bet Builder" y la casa puede dar menos que la multiplicación.</p>`
     : `<div class="card callout">Todavía no hay soñadora: sale junto con los picks de la jornada, cuando la casa tiene líneas claramente lejos de la proyección.</div>`) + snSeguimiento();
