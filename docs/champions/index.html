@@ -622,6 +622,9 @@ dialog.sheet::backdrop { background: rgba(5, 6, 25, .55); backdrop-filter: blur(
 .lec-fig ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px } .lec-fig .sub { display: block; font-size: 12.5px; color: var(--muted) }
 .lec-arr { margin: 8px 0 2px; padding: 8px 12px 2px; border-radius: 10px; background: var(--accent-soft); border-left: 3px solid var(--accent) }
 .lec-arr .lec-ln li { border-bottom: 0 }
+.lec-n { float: right; font-size: 12.5px; font-weight: 600 }
+.lec-ln .lr { display: block; margin-top: 2px; font-size: 12px; font-weight: 600 } .lec-ln .li { text-align: center; font-weight: 700 }
+.lec-ln li.l-g .lr, .lec-ln li.l-g .li { color: var(--good) } .lec-ln li.l-p .lr, .lec-ln li.l-p .li { color: var(--bad) } .lec-ln li.l-x .lr, .lec-ln li.l-x .li { color: var(--muted) }
 .lec-par { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
 .lec-par > ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 13.5px }
 .lec-par .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px } .lec-par .vs { opacity: .85 }
@@ -1341,8 +1344,19 @@ function lecLinea(d, x) {
   const o = {id: d.id, game: L + "–" + V, fecha: d.match.fecha, tipo: x.tipo, jugador: x.jugador, equipo: x.equipo || x.jugador, stat: x.stat, lado: x.lado, linea: x.linea, p: x.p, cuota: +(1 / x.p).toFixed(2)};
   if (x.tipo === "resultado") { o.jugador = "partido"; delete o.equipo; delete o.linea; o.creado = true; o.key = pickKey(o); }
   else { o.sin_cuota = true; o.p_over = x.lado === "over" ? x.p : 1 - x.p; o.key = pickKey({...o, lado: "linea"}); }
-  const enJuego = porJugar().some(p => p.id === d.id);
-  return `<li><span class="lt">${esc(pickTxt(o))}${x.por ? `<span class="sub">${esc(x.por)}</span>` : ""}</span><span class="num lp ${x.p >= .55 ? "hi" : ""}">${pct(x.p)}</span><span class="num n">${fair(x.p)}</span>${enJuego ? `<button type="button" class="addc" data-cmb="${reg(o)}" aria-pressed="false" aria-label="Añadir a Mi combinada" title="Añadir a Mi combinada">+</button>` : "<span></span>"}</li>`;
+  const enJuego = porJugar().some(p => p.id === d.id), z = lecEstado(liquidar(o, RES || {partidos: {}}));
+  return `<li${z ? ` class="${z.c}"` : ""}><span class="lt">${esc(pickTxt(o))}${x.por ? `<span class="sub">${esc(x.por)}</span>` : ""}${z ? `<span class="lr">${z.t}</span>` : ""}</span><span class="num lp ${x.p >= .55 ? "hi" : ""}">${pct(x.p)}</span><span class="num n">${fair(x.p)}</span>${enJuego ? `<button type="button" class="addc" data-cmb="${reg(o)}" aria-pressed="false" aria-label="Añadir a Mi combinada" title="Añadir a Mi combinada">+</button>` : z ? `<span class="li" aria-hidden="true">${z.i}</span>` : "<span></span>"}</li>`;
+}
+/* 30-dic (pedido de Nicolas): cuando el partido termina, cada línea dice si se ganó o se perdió. Usa liquidar(), la misma
+   liquidación de Mis picks (resultados.json). */
+function lecEstado(r) {
+  const n = r.real == null ? "" : ` · quedó en ${esc(r.real)}`;
+  return r.estado === "ganado" ? {c: "l-g", i: "✓", t: "Ganada" + n} : r.estado === "perdido" ? {c: "l-p", i: "✗", t: "Perdida" + n}
+    : r.estado === "no jugó" ? {c: "l-x", i: "–", t: "Anulada · no jugó"} : r.estado === "sin datos" ? {c: "l-x", i: "–", t: "Sin dato para liquidarla"} : null;
+}
+function lecResumen(html) {   // "3 de 5 ganadas" de las líneas ya liquidadas
+  const g = (html.match(/<li class="l-g">/g) || []).length, p = (html.match(/<li class="l-p">/g) || []).length;
+  return g + p ? `<span class="lec-n num">${g} de ${g + p} ${g + p === 1 ? "ganada" : "ganadas"}</span>` : "";
 }
 function parecidosHTML(d) {
   const P = d.parecidos; if (!P) return "";
@@ -1371,13 +1385,13 @@ function arriesgoHTML(d) {
 function lecturaHTML(d) {
   const x = d.lectura, par = parecidosHTML(d), fig = figurasHTML(d);
   if (!x && !par && !fig) return "";
-  const L = d.match.local, V = d.match.visitante;
+  const L = d.match.local, V = d.match.visitante, lins = x ? (x.lineas || []).map(l => lecLinea(d, l)).join("") : "";
   return `<div class="card lec reveal" style="margin-bottom:14px;--c1:${tcol(L)[1]};--c2:${tcol(V)[1]}">
     <div class="toolbar"><h3>Cómo se jugaría</h3><span class="sub">${x ? "lectura del analista: cómo juegan + datos del modelo" : "cómo le fue a cada uno contra estilos parecidos"}</span></div>
     ${x ? `${x.titulo ? `<p class="lec-t">${esc(x.titulo)}</p>` : ""}
     <ul class="lec-eq">${[L, V].filter(t => (x.como_juegan || {})[t]).map(t => `<li><span class="who" style="gap:6px">${crest(t, 18)}<b>${esc(tname(t))}</b></span> ${esc(x.como_juegan[t])}</li>`).join("")}</ul>
     ${x.desarrollo ? `<p class="lec-d">${esc(x.desarrollo)}</p>` : ""}
-    ${x.lineas && x.lineas.length ? `<div><span class="eyebrow">Lo que eso favorece</span><ul class="lec-ln">${x.lineas.map(l => lecLinea(d, l)).join("")}</ul></div>` : ""}
+    ${x.lineas && x.lineas.length ? `<div><span class="eyebrow">Lo que eso favorece</span>${lecResumen(lins)}<ul class="lec-ln">${lins}</ul></div>` : ""}
     ${arriesgoHTML(d)}` : ""}
     ${fig}
     ${par}
